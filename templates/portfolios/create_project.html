@@ -1,0 +1,128 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ action }} Project{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="fw-bold mb-4">{{ action }} Project</h2>
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Project Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Slug (URL)</label>
+                        {{ form.slug }}
+                        <div class="form-text">A unique URL-friendly identifier for your project.</div>
+                        {% if form.slug.errors %}
+                            <div class="text-danger small">{{ form.slug.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Project Thumbnail</label>
+                        {{ form.thumbnail }}
+                        {% if form.thumbnail.errors %}
+                            <div class="text-danger small">{{ form.thumbnail.errors|striptags }}</div>
+                        {% endif %}
+                        <div class="form-text">Upload a thumbnail image (JPG, PNG, WEBP, max 5 MB).</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">GitHub Repository</label>
+                                {{ form.github_link }}
+                                {% if form.github_link.errors %}
+                                    <div class="text-danger small">{{ form.github_link.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Live Demo URL</label>
+                                {{ form.live_demo_link }}
+                                {% if form.live_demo_link.errors %}
+                                    <div class="text-danger small">{{ form.live_demo_link.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Technologies Used</label>
+                        {{ form.technologies_used }}
+                        <div class="form-text">Comma-separated list (e.g., Python, React, Django, PostgreSQL)</div>
+                        {% if form.technologies_used.errors %}
+                            <div class="text-danger small">{{ form.technologies_used.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Category</label>
+                                {{ form.category }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Completion Date</label>
+                                {{ form.completion_date }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Your Personal Contribution</label>
+                        {{ form.personal_contribution }}
+                        <div class="form-text">Describe what you specifically contributed to this project.</div>
+                        {% if form.personal_contribution.errors %}
+                            <div class="text-danger small">{{ form.personal_contribution.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3 form-check">
+                                {{ form.is_featured }}
+                                <label class="form-check-label fw-medium" for="{{ form.is_featured.id_for_label }}">Featured project</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Visibility</label>
+                                {{ form.visibility }}
+                                {% if form.visibility.errors %}
+                                    <div class="text-danger small">{{ form.visibility.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">{{ action }}</button>
+                    <a href="{% url 'portfolios:my_projects' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

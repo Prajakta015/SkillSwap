@@ -1,0 +1,125 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Exchange Requests{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">My Exchange Requests</h2>
+            <p class="text-muted">Manage your sent and received exchange requests.</p>
+        </div>
+    </div>
+
+    <!-- Sent Requests -->
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-header bg-white border-bottom py-3">
+            <h5 class="fw-bold mb-0">Sent Requests</h5>
+        </div>
+        <div class="card-body">
+            {% if sent_requests %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>To (Teacher)</th>
+                            <th>Skill Listing</th>
+                            <th>Credits</th>
+                            <th>Status</th>
+                            <th>Requested</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in sent_requests %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="text-muted small">{{ req.teacher.full_name|default:req.teacher.email }}</div>
+                                </div>
+                            </td>
+                            <td>{{ req.listing.title }}</td>
+                            <td>{{ req.credits }}</td>
+                            <td>
+                                <span class="badge bg-{% if req.status == 'pending' %}warning text-dark{% elif req.status == 'accepted' %}success{% elif req.status == 'rejected' %}danger{% elif req.status == 'completed' %}info{% else %}secondary{% endif %}">
+                                    {{ req.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-muted small">{{ req.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                {% if req.status == 'pending' %}
+                                    <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-danger btn-sm">Cancel</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted">No sent requests yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Received Requests -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-bottom py-3">
+            <h5 class="fw-bold mb-0">Received Requests</h5>
+        </div>
+        <div class="card-body">
+            {% if received_requests %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>From (Learner)</th>
+                            <th>Skill Listing</th>
+                            <th>Credits</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in received_requests %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="text-muted small">{{ req.learner.full_name|default:req.learner.email }}</div>
+                                </div>
+                            </td>
+                            <td>{{ req.listing.title }}</td>
+                            <td>{{ req.credits }}</td>
+                            <td class="text-muted small">{{ req.message|default:"—"|truncatewords:10 }}</td>
+                            <td>
+                                <span class="badge bg-{% if req.status == 'pending' %}warning text-dark{% elif req.status == 'accepted' %}success{% elif req.status == 'rejected' %}danger{% elif req.status == 'completed' %}info{% else %}secondary{% endif %}">
+                                    {{ req.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if req.status == 'pending' %}
+                                    <a href="{% url 'exchanges:respond_to_request' req.id 'accept' %}" class="btn btn-success btn-sm">Accept</a>
+                                    <a href="{% url 'exchanges:respond_to_request' req.id 'reject' %}" class="btn btn-danger btn-sm">Reject</a>
+                                {% else %}
+                                    {% if req.status == 'accepted' and not req.session %}
+                                        <a href="{% url 'exchanges:schedule_session' req.id %}" class="btn btn-outline-primary btn-sm">Schedule Session</a>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted">No received requests yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

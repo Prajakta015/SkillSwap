@@ -1,0 +1,183 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Complaint #{{ complaint.id }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'complaints:admin_complaints' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> Back to Complaints
+            </a>
+            <h2 class="fw-bold d-inline-block">Complaint #{{ complaint.id }}</h2>
+            <span class="badge bg-{% if complaint.status == 'pending' %}warning text-dark{% elif complaint.status == 'reviewed' %}info{% elif complaint.status == 'resolved' %}success{% else %}danger{% endif %} ms-2">
+                {{ complaint.get_status_display }}
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="text-muted small fw-medium mb-1">Reporter</p>
+                            <p class="mb-0">{{ complaint.reporter.full_name|default:complaint.reporter.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted small fw-medium mb-1">Reported User</p>
+                            <p class="mb-0">{{ complaint.reported_user.full_name|default:complaint.reported_user.email }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="text-muted small fw-medium mb-1">Category</p>
+                            <p class="mb-0">{{ complaint.get_category_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted small fw-medium mb-1">Reported On</p>
+                            <p class="mb-0">{{ complaint.created_at|date:"M d, Y h:i A" }}</p>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-muted small fw-medium mb-1">Description</p>
+                        <p class="mb-0">{{ complaint.description }}</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-muted small fw-medium mb-1">Evidence Files</p>
+                        {% if complaint.evidence_files.exists %}
+                            <div class="row g-2">
+                                {% for evidence in complaint.evidence_files.all %}
+                                <div class="col-md-4">
+                                    <a href="{% url 'complaints:serve_complaint_evidence' evidence.id %}" target="_blank" class="text-primary text-decoration-none">
+                                        <i class="fas fa-file me-1"></i> {{ evidence.file.name }}
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted small mb-0">No evidence attached.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Admin Response</h5>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-medium d-block">Status</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small">{{ form.status.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-medium d-block">Admin Response</label>
+                            {{ form.admin_response }}
+                            {% if form.admin_response.errors %}
+                                <div class="text-danger small">{{ form.admin_response.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        {% if complaint.admin_response %}
+                        <div class="alert alert-info mt-4">
+                            <p class="text-muted small fw-medium mb-2">Current Response</p>
+                            <p class="mb-0">{{ complaint.admin_response }}</p>
+                            {% if complaint.resolved_by %}
+                                <p class="text-muted small mb-0">Resolved by {{ complaint.resolved_by.full_name|default:complaint.resolved_by.email }} on {{ complaint.resolved_at|date:"M d, Y" }}</p>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-primary px-4 fw-medium">Save Response</button>
+                        <a href="{% url 'complaints:admin_complaints' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Quick Actions</h5>
+                    <div class="d-grid gap-2 mb-3">
+                        {% if complaint.status == 'pending' %}
+                            <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                                <i class="fas fa-eye me-1"></i> Mark as Reviewed
+                            </button>
+                        {% endif %}
+                        {% if complaint.status != 'resolved' %}
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#resolveModal">
+                                <i class="fas fa-check me-1"></i> Mark as Resolved
+                            </button>
+                        {% endif %}
+                        {% if complaint.status != 'rejected' %}
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                                <i class="fas fa-times me-1"></i> Mark as Rejected
+                            </button>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted small">Select a status and add your response above, then click Save Response.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="reviewModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Mark as Reviewed</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Set status to "Reviewed" in the form above and add your notes.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="resolveModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Mark as Resolved</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Set status to "Resolved" in the form above and provide a resolution summary.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Mark as Rejected</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Set status to "Rejected" in the form above and explain why the complaint was dismissed.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

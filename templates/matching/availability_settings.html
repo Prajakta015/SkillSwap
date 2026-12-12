@@ -1,0 +1,102 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Availability Settings{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Availability Settings</h2>
+            <p class="text-muted">Set your availability for skill exchange sessions. This helps others know when you're available to meet.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-medium d-block">Day of Week</label>
+                            {{ form.day_of_week }}
+                            {% if form.day_of_week.errors %}
+                                <div class="text-danger small">{{ form.day_of_week.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label fw-medium d-block">Start Time</label>
+                                    {{ form.start_time }}
+                                    {% if form.start_time.errors %}
+                                        <div class="text-danger small">{{ form.start_time.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label fw-medium d-block">End Time</label>
+                                    {{ form.end_time }}
+                                    {% if form.end_time.errors %}
+                                        <div class="text-danger small">{{ form.end_time.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary px-4 fw-medium">Add Availability Slot</button>
+                        <a href="{% url 'matching:matching_dashboard' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Your Availability Slots</h5>
+            {% if slots %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Duration</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in slots %}
+                        <tr>
+                            <td>{{ slot.get_day_of_week_display }}</td>
+                            <td>{{ slot.start_time|time:"h:i A" }}</td>
+                            <td>{{ slot.end_time|time:"h:i A" }}</td>
+                            <td>
+                                {{ slot.start_time|time:"H"|add:slot.end_time|time:"H"|add:"-1" }} hours
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'matching:delete_availability' slot.id %}" style="display:inline;" onsubmit="return confirm('Remove this availability slot?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-calendar text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2">No availability slots set yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

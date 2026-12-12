@@ -1,0 +1,44 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card auth-card shadow-sm border-0">
+            <div class="card-body p-5">
+                <div class="text-center mb-5">
+                    <div class="bg-primary-light rounded-lg p-3 mb-3 inline-block">
+                        <i class="fas fa-user-plus text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1">Create Account</h2>
+                    <p class="text-muted small">Join SkillSwap as a student</p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-medium d-block">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary btn-w-full py-2 fw-medium mt-4">
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted small">Already have an account?</p>
+                    <a href="{% url 'accounts:login' %}" class="text-primary text-decoration-none fw-medium">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

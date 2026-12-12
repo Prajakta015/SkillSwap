@@ -1,0 +1,121 @@
+{% comment %}
+Toast notification component - LinkedIn style
+Usage in template:
+  <div id="toast-container" class="toast-container"></div>
+  
+Usage in JavaScript:
+  showToast('Success!', 'Your changes have been saved.', 'success');
+  showToast('Error', 'Something went wrong.', 'error');
+  showToast('Warning', 'Please check your input.', 'warning');
+  showToast('Info', 'New feature available!', 'info');
+{% endcomment %}
+
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(function() {
+  'use strict';
+  
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  
+  window.showToast = function(title, message, type = 'info', duration = 5000) {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    
+    const icons = {
+      success: '<i class="fas fa-check-circle toast-icon text-success"></i>',
+      error: '<i class="fas fa-times-circle toast-icon text-danger"></i>',
+      warning: '<i class="fas fa-exclamation-triangle toast-icon text-warning"></i>',
+      info: '<i class="fas fa-info-circle toast-icon text-info"></i>'
+    };
+    
+    toast.innerHTML = `
+      ${icons[type] || icons.info}
+      <div class="toast-content">
+        <div class="toast-title">${escapeHtml(title)}</div>
+        <div class="toast-message">${escapeHtml(message)}</div>
+      </div>
+      <button class="toast-close" aria-label="Dismiss">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="toast-progress"></div>
+    `;
+    
+    const closeBtn = toast.querySelector('.toast-close');
+    const progress = toast.querySelector('.toast-progress');
+    
+    let timeoutId;
+    
+    function closeToast() {
+      clearTimeout(timeoutId);
+      toast.style.animation = 'slideInRight var(--transition-smooth) reverse forwards';
+      setTimeout(() => toast.remove(), 300);
+    }
+    
+    closeBtn.addEventListener('click', closeToast);
+    
+    timeoutId = setTimeout(closeToast, duration);
+    
+    // Pause on hover
+    toast.addEventListener('mouseenter', () => clearTimeout(timeoutId));
+    toast.addEventListener('mouseleave', () => {
+      timeoutId = setTimeout(closeToast, 1000);
+    });
+    
+    container.appendChild(toast);
+    
+    // Animate progress bar
+    const progressBar = toast.querySelector('.toast-progress');
+    if (progressBar) {
+      progressBar.style.animationDuration = `${duration}ms`;
+    }
+  };
+  
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+  
+  // Expose for Alpine.js or other frameworks
+  if (window.Alpine) {
+    Alpine.magic('toast', () => showToast);
+  }
+})();
+</script>
+
+<style>
+  /* Toast animations */
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(100%); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  
+  .toast {
+    animation: slideInRight var(--transition-smooth) ease-out forwards;
+  }
+  
+  .toast.removing {
+    animation: slideInRight var(--transition-smooth) reverse forwards;
+  }
+  
+  /* Progress bar animation */
+  .toast-progress {
+    animation: toast-progress 5s linear forwards;
+  }
+  
+  @keyframes toast-progress {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+  
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .toast, .toast-progress {
+      animation: none !important;
+    }
+  }
+</style>

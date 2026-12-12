@@ -1,0 +1,341 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Welcome to SkillSwap{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-gradient {
+    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-info-light) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232563eb' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4v-4h-2v4h-2v-2h4v-2h-4v4h-4v2h4v4h2v-4h4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/60px 60px;
+  }
+  
+  .stats-counter {
+    font-size: 3rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-info) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-primary);
+  }
+  
+  .step-card {
+    position: relative;
+    z-index: 1;
+  }
+  .step-card::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-info-light) 100%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+  .step-card:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient py-8 py-lg-10 relative">
+  <div class="container relative z-1">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-8">
+        <div class="text-center py-4 py-lg-5">
+          <!-- Trust Badge -->
+          <div class="d-inline-flex align-items-center gap-2 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-white/50 shadow-sm mb-4 animate-fade-in-up">
+            <i class="fas fa-shield-alt text-success me-2"></i>
+            <span class="fw-medium text-sm text-muted">Trusted by 10,000+ students across 150+ colleges</span>
+          </div>
+          
+          <h1 class="fw-bold mb-4 animate-fade-in-up" style="font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1;">
+            Teach. Learn. <span class="text-primary">Swap.</span>
+          </h1>
+          <p class="lead text-muted mb-5 animate-fade-in-up" style="animation-delay: 0.1s; max-width: 700px; margin: 0 auto 2.5rem;">
+            A student skill-exchange platform where you teach what you know and learn what you want — 
+            without spending money. Earn platform credits by teaching, and use them to learn from others.
+          </p>
+
+          <div class="d-grid d-md-flex justify-content-md-center gap-3 animate-fade-in-up" style="animation-delay: 0.2s;">
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-8 py-3 fw-medium">
+              <i class="fas fa-rocket me-2"></i> Join for Free
+            </a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg px-8 py-3 fw-medium">
+              Sign In
+            </a>
+          </div>
+
+          <!-- Stats Bar -->
+          <div class="row g-4 mt-6 animate-fade-in-up" style="animation-delay: 0.3s;">
+            <div class="col-6 col-md-3">
+              <div class="text-center p-4">
+                <div class="stats-counter">10K+</div>
+                <div class="text-muted small mt-1">Active Students</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="text-center p-4">
+                <div class="stats-counter">500+</div>
+                <div class="text-muted small mt-1">Skills Available</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="text-center p-4">
+                <div class="stats-counter">50K+</div>
+                <div class="text-muted small mt-1">Sessions Completed</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="text-center p-4">
+                <div class="stats-counter">150+</div>
+                <div class="text-muted small mt-1">Colleges</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Feature Grid -->
+<section class="py-6 py-lg-8 bg-white">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-lg-8 mx-auto text-center">
+        <h2 class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);">Everything you need to grow</h2>
+        <p class="text-muted lead">Powerful features designed for student success</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <article class="card feature-card h-100 p-5 text-center border-0 shadow-sm animate-fade-in-up">
+          <div class="mb-4">
+            <div class="bg-primary-light rounded-xl p-3 d-inline-flex align-items-center justify-content-center" style="width: 72px; height: 72px;">
+              <i class="fas fa-chalkboard-teacher text-primary" style="font-size: 2rem;"></i>
+            </div>
+          </div>
+          <h5 class="fw-bold mb-3">Teach What You Know</h5>
+          <p class="text-muted small mb-4">Create listings for skills you excel at. Set your own rate, schedule, and teaching style.</p>
+          <ul class="list-unstyled text-start text-muted small">
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Set your own credits/hour</li>
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Flexible scheduling</li>
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Teach online or in-person</li>
+          </ul>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="card feature-card h-100 p-5 text-center border-0 shadow-sm animate-fade-in-up" style="animation-delay: 0.1s;">
+          <div class="mb-4">
+            <div class="bg-success-light rounded-xl p-3 d-inline-flex align-items-center justify-content-center" style="width: 72px; height: 72px;">
+              <i class="fas fa-book-open text-success" style="font-size: 2rem;"></i>
+            </div>
+          </div>
+          <h5 class="fw-bold mb-3">Learn from Peers</h5>
+          <p class="text-muted small mb-4">Browse verified listings from students who excel in their skills. Learn at your pace.</p>
+          <ul class="list-unstyled text-start text-muted small">
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Verified skill listings</li>
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Ratings & reviews</li>
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Flexible scheduling</li>
+          </ul>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="card feature-card h-100 p-5 text-center border-0 shadow-sm animate-fade-in-up" style="animation-delay: 0.2s;">
+          <div class="mb-4">
+            <div class="bg-warning-light rounded-xl p-3 d-inline-flex align-items-center justify-content-center" style="width: 72px; height: 72px;">
+              <i class="fas fa-coins text-warning" style="font-size: 2rem;"></i>
+            </div>
+          </div>
+          <h5 class="fw-bold mb-3">Earn & Learn Credits</h5>
+          <p class="text-muted small mb-4">Earn credits by teaching, spend them to learn. No money changes hands — skills are the currency.</p>
+          <ul class="list-unstyled text-start text-muted small">
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Earn 10 credits/session taught</li>
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Spend 5 credits/session learned</li>
+            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Referral bonuses</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-6 py-lg-8">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-lg-8 mx-auto text-center">
+        <h2 class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);">How SkillSwap Works</h2>
+        <p class="text-muted lead">Get started in three simple steps</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <article class="step-card card p-5 text-center border-0 shadow-sm h-100 animate-fade-in-up">
+          <div class="bg-primary-light rounded-xl p-3 d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+            <span class="badge bg-primary rounded-pill fs-5">1</span>
+          </div>
+          <h5 class="fw-bold mb-3">Create Your Profile</h5>
+          <p class="text-muted small">
+            Sign up with your college email, add your skills, courses, and what you want to learn.
+          </p>
+          <ul class="list-unstyled text-start text-muted small mt-3">
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>College email verification</li>
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Add skills & interests</li>
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Set availability</li>
+          </ul>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="step-card card p-5 text-center border-0 shadow-sm h-100 animate-fade-in-up" style="animation-delay: 0.1s;">
+          <div class="bg-primary-light rounded-xl p-3 d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+            <span class="badge bg-primary rounded-pill fs-5">2</span>
+          </div>
+          <h5 class="fw-bold mb-3">Find Your Match</h5>
+          <p class="text-muted small">
+            Browse skills you want to learn or students who want to learn from you. Use smart filters.
+          </p>
+          <ul class="list-unstyled text-start text-muted small mt-3">
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Smart matching algorithm</li>
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Filter by skill, level, credits</li>
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>View ratings & reviews</li>
+          </ul>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="step-card card p-5 text-center border-0 shadow-sm h-100 animate-fade-in-up" style="animation-delay: 0.2s;">
+          <div class="bg-primary-light rounded-xl p-3 d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+            <span class="badge bg-primary rounded-pill fs-5">3</span>
+          </div>
+          <h5 class="fw-bold mb-3">Exchange & Grow</h5>
+          <p class="text-muted small">
+            Schedule sessions, meet via Google Meet, earn credits teaching, spend them learning.
+          </p>
+          <ul class="list-unstyled text-start text-muted small mt-3">
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Google Meet integration</li>
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Earn 10 credits/session taught</li>
+            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Rate & review after</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Social Proof / Testimonials -->
+<section class="py-6 py-lg-8 bg-white">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-lg-8 mx-auto text-center">
+        <h2 class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);">Loved by Students</h2>
+        <p class="text-muted lead">See what our community has to say</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <article class="card p-5 border-0 shadow-sm h-100 animate-fade-in-up">
+          <div class="stars mb-3">
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+          </div>
+          <p class="text-muted mb-4">"SkillSwap helped me learn React from a senior who had just completed an internship. The session was practical, and I earned credits by teaching Python basics!"</p>
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar avatar-md">PK</div>
+            <div>
+              <div class="fw-medium">Priya K.</div>
+              <div class="text-muted small">Computer Science, IIT Delhi</div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="card p-5 border-0 shadow-sm h-100 animate-fade-in-up" style="animation-delay: 0.1s;">
+          <div class="stars mb-3">
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+          </div>
+          <p class="text-muted mb-4">"Earned 200 credits teaching Data Structures in just two months. Used them to learn UI/UX design from a design student. Best platform for students!"</p>
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar avatar-md">RS</div>
+            <div>
+              <div class="fw-medium">Rahul S.</div>
+              <div class="text-muted small">B.Tech, NIT Trichy</div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="card p-5 border-0 shadow-sm h-100 animate-fade-in-up" style="animation-delay: 0.2s;">
+          <div class="stars mb-3">
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star filled"></i>
+            <i class="fas fa-star half"></i>
+          </div>
+          <p class="text-muted mb-4">"Found a study buddy for Competitive Programming. We exchange problems weekly. The credit system keeps us both motivated and accountable."</p>
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar avatar-md">AK</div>
+            <div>
+              <div class="fw-medium">Ananya K.</div>
+              <div class="text-muted small">B.Sc CS, Delhi University</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-6 py-lg-8">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <article class="card border-0 shadow-lg animate-fade-in-up" style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-info) 100%); border-radius: var(--radius-xl); overflow: hidden;">
+          <div class="card-body p-5 p-lg-6 text-center text-white">
+            <div class="mb-4">
+              <i class="fas fa-rocket text-warning" style="font-size: 3rem;"></i>
+            </div>
+            <h2 class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);">Ready to Start Your Journey?</h2>
+            <p class="lead text-white-50 mb-4">Join 10,000+ students who are already teaching, learning, and growing together.</p>
+            <div class="d-grid d-md-flex justify-content-md-center gap-3">
+              <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-8 py-3 fw-medium">
+                <i class="fas fa-rocket me-2"></i> Join for Free
+              </a>
+              <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-light btn-lg px-8 py-3 fw-medium">
+                Explore Skills
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

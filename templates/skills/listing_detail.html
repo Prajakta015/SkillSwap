@@ -1,0 +1,57 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ listing.title }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="fas fa-arrow-left me-1"></i> Back to Marketplace
+            </a>
+            <h2 class="fw-bold">{{ listing.title }}</h2>
+            <p class="text-muted">{{ listing.student.full_name|default:listing.student.email }} • {{ listing.student.college }}</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-{{ listing.type|yesno:'primary,info' }} me-2 fs-6">{{ listing.get_type_display }}</span>
+                        <span class="badge bg-secondary me-2 fs-6">{{ listing.get_experience_level_display }}</span>
+                        {% if listing.is_teaching %}
+                            <span class="badge bg-success fs-6">{{ listing.credits_per_hour }} credits/hour</span>
+                        {% endif %}
+                    </div>
+                    <h4 class="fw-bold mb-3">About</h4>
+                    <p>{{ listing.description }}</p>
+                    <h4 class="fw-bold mt-4 mb-3">Skill</h4>
+                    <p class="text-muted">{{ listing.skill.name }}</p>
+                    <p class="text-muted small">Created {{ listing.created_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Action</h5>
+                    {% if user.is_authenticated and user.role == 'student' and user.id != listing.student.id %}
+                        <a href="{% url 'exchanges:request_exchange' listing.id %}" class="btn btn-primary btn-w-full mb-3">
+                            <i class="fas fa-exchange-alt me-2"></i> Request Exchange
+                        </a>
+                        <p class="text-muted small">{{ listing.credits_per_hour }} credits will be reserved</p>
+                    {% elif user.is_authenticated and user.id == listing.student.id %}
+                        <a href="{% url 'skills:edit_listing' listing.id %}" class="btn btn-outline-primary btn-w-full mb-2">Edit Listing</a>
+                        <a href="{% url 'skills:delete_listing' listing.id %}" class="btn btn-outline-danger btn-w-full">Delete Listing</a>
+                    {% else %}
+                        <p class="text-muted small">Sign in to request an exchange.</p>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-w-full mt-2">Sign In</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

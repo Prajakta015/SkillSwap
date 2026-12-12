@@ -1,0 +1,153 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Create Session{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Create Session</h2>
+            <p class="text-muted">Schedule a skill exchange session.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <span class="badge bg-primary fs-6 me-2">{{ listing.title }}</span>
+                        <h4 class="fw-bold mb-0">Schedule Session</h4>
+                    </div>
+                    <p class="text-muted mb-4">{{ listing.description|truncatewords:20 }}</p>
+
+                    <form method="post" novalidate id="sessionForm">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="listing_id" value="{{ listing.id }}">
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-medium d-block">Start Date & Time</label>
+                            <input type="datetime-local" name="start_datetime" class="form-control" id="start_datetime" required>
+                            <div class="form-text">Select when you want the session to start.</div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label fw-medium d-block">Duration (minutes)</label>
+                                    <input type="number" name="duration_minutes" class="form-control" value="60" min="15" max="480">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label fw-medium d-block">Google Meet Link</label>
+                                    <input type="url" name="google_meet_link" class="form-control" placeholder="https://meet.google.com/...">
+                                    <div class="form-text">Optional: Add a Google Meet link for the virtual session.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if learners|length > 1 %}
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-medium d-block">Learner</label>
+                            <select name="learner_id" class="form-select">
+                                {% for learner in learners %}
+                                <option value="{{ learner.id }}">{{ learner.full_name|default:learner.email }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endif %}
+
+                        <div class="alert alert-info mb-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <div>
+                                <div class="fw-medium">Available Times:</div>
+                                <div class="text-muted small">Select a time within your availability. The system will check for conflicts before scheduling.</div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary px-4 fw-medium btn-w-full" id="submitBtn">Schedule Session</button>
+                        <a href="{% url 'calendar_app:calendar_view' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2 btn-w-full">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Your Weekly Availability</h5>
+                    <p class="text-muted small">Sessions must be scheduled within your available hours.</p>
+                    <div id="availabilityDisplay">
+                        {% if days %}
+                        <div class="row g-2">
+                            {% for day_num, day_data in days.items %}
+                            <div class="col-md-4 col-lg-3">
+                                <div class="badge bg-light text-dark border p-2 small">
+                                    {{ day_data.name }}
+                                    {% if day_data.slots %}
+                                    <ul class="list-unstyled mt-1">
+                                        {% for slot in day_data.slots %}
+                                        <li>{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% else %}
+                                    <div class="text-muted small">No availability</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-3">
+                            <p class="text-muted">No availability set. <a href="{% url 'calendar_app:availability_settings' %}" class="text-primary">Set your availability</a> first.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.getElementById('sessionForm').addEventListener('submit', function(e) {
+        var startInput = document.getElementById('start_datetime');
+        var startStr = startInput.value;
+        
+        if (!startStr) {
+            e.preventDefault();
+            alert('Please select a start date and time.');
+            return;
+        }
+        
+        var startDt = new Date(startStr);
+        var duration = parseInt(document.querySelector('input[name="duration_minutes"]').value) || 60;
+        var endDt = new Date(startDt.getTime() + duration * 60000);
+        
+        // Check conflicts via AJAX
+        fetch('/calendar/api/check-conflicts/?start=' + startStr + '&end=' + endDt.toISOString().slice(0, 16))
+            .then(response => response.json())
+            .then(data => {
+                if (data.has_conflicts) {
+                    var conflictMsg = 'The following conflicts were found:\n\n';
+                    data.conflicts.forEach(function(c) {
+                        conflictMsg += '- ' + c.title + ' (' + new Date(c.start).toLocaleString() + ')\n';
+                    });
+                    conflictMsg += '\nDo you still want to schedule this session?';
+                    
+                    if (!confirm(conflictMsg)) {
+                        e.preventDefault();
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error checking conflicts:', error);
+            });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Connections{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold">My Connections</h2>
+        <p class="text-muted">Your student connections.</p>
+        {% if pending_received %}
+        <a href="{% url 'messaging:all_students' %}" class="btn btn-primary btn-sm float-end">Find Students</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Pending Received -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0">Pending Requests <span class="badge bg-warning text-dark ms-2">{{ pending_received.count }}</span></h5>
+            </div>
+            <div class="card-body">
+                {% if pending_received %}
+                {% for conn in pending_received %}
+                <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+                    <div>
+                        <div class="fw-medium">{{ conn.from_student.full_name|default:conn.from_student.email }}</div>
+                        <div class="text-muted small">{{ conn.from_student.college }}</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'messaging:respond_to_connection' conn.id 'accept' %}" class="btn btn-success btn-sm">Accept</a>
+                        <a href="{% url 'messaging:respond_to_connection' conn.id 'reject' %}" class="btn btn-danger btn-sm">Reject</a>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3">No pending connection requests.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Sent -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0">Requests Sent <span class="badge bg-info text-dark ms-2">{{ pending_sent.count }}</span></h5>
+            </div>
+            <div class="card-body">
+                {% if pending_sent %}
+                {% for conn in pending_sent %}
+                <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+                    <div>
+                        <div class="fw-medium">{{ conn.to_student.full_name|default:conn.to_student.email }}</div>
+                        <div class="text-muted small">{{ conn.to_student.college }}</div>
+                    </div>
+                    <span class="badge bg-warning text-dark">Pending</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3">No requests sent.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Accepted Connections -->
+    <div class="col-lg-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0">Connected Students <span class="badge bg-success ms-2">{{ accepted.count }}</span></h5>
+            </div>
+            <div class="card-body p-0">
+                {% if accepted %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>College</th>
+                                <th>Connected Since</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for conn in accepted %}
+                            <tr>
+                                <td>
+                                    {% if conn.from_student == user %}{{ conn.to_student.full_name|default:conn.to_student.email }}{% else %}{{ conn.from_student.full_name|default:conn.from_student.email }}{% endif %}
+                                </td>
+                                <td class="text-muted small">
+                                    {% if conn.from_student == user %}{{ conn.to_student.college }}{% else %}{{ conn.from_student.college }}{% endif %}
+                                </td>
+                                <td class="text-muted small">{{ conn.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if conn.from_student == user %}
+                                        <a href="{% url 'messaging:conversation_detail' conn.id %}" class="btn btn-outline-primary btn-sm">Message</a>
+                                    {% else %}
+                                        <a href="{% url 'messaging:conversation_detail' conn.id %}" class="btn btn-outline-primary btn-sm">Message</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted">No connections yet. <a href="{% url 'messaging:all_students' %}" class="text-primary fw-medium">Find students to connect with</a>.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

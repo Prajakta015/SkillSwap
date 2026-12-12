@@ -1,0 +1,160 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ to_student.full_name|default:to_student.email }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'matching:matching_dashboard' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="fas fa-arrow-left me-1"></i> Back to Matches
+            </a>
+            <h2 class="fw-bold">{{ to_student.full_name|default:to_student.email }}</h2>
+            <div class="d-flex align-items-center mb-3">
+                <span class="badge bg-{{ recommendation.reason|yesno:'success,primary,warning,info,secondary' }}">{{ recommendation.get_reason_display }}</span>
+                <span class="badge bg-dark ms-2">{{ recommendation.match_score }}% match</span>
+            </div>
+            <p class="text-muted">{{ recommendation.explanation }}</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Info -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 text-center mb-4">
+                {% if to_student.avatar %}
+                    <img src="{{ to_student.avatar.url }}" alt="Profile" class="profile-avatar-md mb-3">
+                {% else %}
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3 profile-avatar-md">
+                        <i class="fas fa-user text-muted" style="font-size: 2rem;"></i>
+                    </div>
+                {% endif %}
+                <h3 class="fw-bold mb-2">{{ to_student.full_name|default:to_student.email }}</h3>
+                <p class="text-muted mb-3">{{ to_student.college }} • {{ to_student.course }}</p>
+                {% if recommendation.match_score >= 70 %}
+                <div class="badge bg-success px-3 py-2">High Match</div>
+                {% elif recommendation.match_score >= 40 %}
+                <div class="badge bg-warning text-dark px-3 py-2">Good Match</div>
+                {% else %}
+                <div class="badge bg-secondary px-3 py-2">Fair Match</div>
+                {% endif %}
+
+                {% if user.is_authenticated and user.role == 'student' and user.id != to_student.id %}
+                    {% if not already_connected and not pending_request %}
+                        <form method="post" action="{% url 'matching:recommendation_detail' recommendation.id %}" class="mt-3" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="connect">
+                            <button type="submit" class="btn btn-primary btn-w-full mb-2">
+                                <i class="fas fa-user-plus me-1"></i> Send Connection Request
+                            </button>
+                        </form>
+                    {% elif pending_request %}
+                        <button class="btn btn-outline-warning btn-w-full mb-2" disabled>
+                            <i class="fas fa-clock me-1"></i> Request Pending
+                        </button>
+                    {% else %}
+                        <button class="btn btn-outline-success btn-w-full mb-2" disabled>
+                            <i class="fas fa-check me-1"></i> Connected
+                        </button>
+                    {% endif %}
+                    <form method="post" action="{% url 'matching:dismiss_recommendation' recommendation.id %}" class="mt-2" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary btn-w-full">
+                            <i class="fas fa-times me-1"></i> Not Interested
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Skills They Teach -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Skills They Can Teach</h5>
+                    {% if teach_listings %}
+                    <div class="d-grid gap-2">
+                        {% for listing in teach_listings %}
+                        <a href="{% url 'skills:listing_detail' listing.id %}" class="btn btn-outline-primary btn-w-full btn-sm">
+                            {{ listing.skill.name }}
+                            <span class="badge bg-primary float-end">{{ listing.credits_per_hour }} cr/hr</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No teaching listings.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Skills They Want to Learn</h5>
+                    {% if learn_listings %}
+                    <div class="d-grid gap-2">
+                        {% for listing in learn_listings %}
+                        <a href="{% url 'skills:listing_detail' listing.id %}" class="btn btn-outline-info btn-w-full btn-sm">
+                            {{ listing.skill.name }}
+                            <span class="badge bg-info text-dark float-end">{{ listing.get_experience_level_display }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No learning listings.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback & Actions -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Your Feedback</h5>
+                    <p class="text-muted small">Help us improve our matching.</p>
+                    <div class="d-grid gap-2">
+                        <form method="post" action="{% url 'matching:recommendation_feedback' recommendation.id 'positive' %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-success btn-w-full btn-sm">
+                                <i class="fas fa-thumbs-up me-1"></i> Good Match
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'matching:recommendation_feedback' recommendation.id 'negative' %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-w-full btn-sm">
+                                <i class="fas fa-thumbs-down me-1"></i> Not a Good Match
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'matching:recommendation_feedback' recommendation.id 'connected' %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-primary btn-w-full btn-sm">
+                                <i class="fas fa-handshake me-1"></i> We Connected
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Why This Match?</h5>
+                    <div class="alert alert-info">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        {{ recommendation.explanation }}
+                    </div>
+                    {% if recommendation.skill_match %}
+                    <div class="mt-3">
+                        <p class="text-muted small fw-medium">Matching Skill:</p>
+                        <span class="badge bg-primary">{{ recommendation.skill_match }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="mt-3">
+                        <p class="text-muted small fw-medium">Created:</p>
+                        <p class="mb-0">{{ recommendation.created_at|date:"M d, Y h:i A" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

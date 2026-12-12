@@ -1,0 +1,40 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}All Badges{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">All Badges</h2>
+            <p class="text-muted">Earn badges by teaching, learning, and contributing to the SkillSwap community.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for badge in badges %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-4 border-0 shadow-sm h-100 d-flex flex-column">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="badge {{ badge.color }} rounded-circle p-2 me-3" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
+                        <i class="{{ badge.icon }}"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">{{ badge.name }}</div>
+                        <div class="text-muted small">{{ badge.get_tier_display }} • {{ badge.get_category_display }}</div>
+                    </div>
+                </div>
+                <p class="text-muted small flex-grow-1">{{ badge.description }}</p>
+                <div class="mt-auto pt-3">
+                    {% if badge.is_earned %}
+                    <span class="badge bg-success">Earned</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Not Earned</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

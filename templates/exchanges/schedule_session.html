@@ -1,0 +1,56 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Schedule Session{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="badge bg-success fs-6 me-2">Accepted</span>
+                    <h4 class="fw-bold mb-0">Schedule Session</h4>
+                </div>
+                <p class="text-muted small mb-4">
+                    {{ exchange.listing.title }} •
+                    <strong>{{ exchange.learner.full_name|default:exchange.learner.email }}</strong> ↔
+                    <strong>{{ exchange.teacher.full_name|default:exchange.teacher.email }}</strong>
+                </p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Date & Time</label>
+                        {{ form.scheduled_at }}
+                        {% if form.scheduled_at.errors %}
+                            <div class="text-danger small">{{ form.scheduled_at.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Duration (minutes)</label>
+                        {{ form.duration_minutes }}
+                        <div class="form-text">Typical session length is 60 minutes.</div>
+                        {% if form.duration_minutes.errors %}
+                            <div class="text-danger small">{{ form.duration_minutes.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Google Meet Link (optional)</label>
+                        {{ form.google_meet_link }}
+                        <div class="form-text">Add a Google Meet link for the virtual session.</div>
+                        {% if form.google_meet_link.errors %}
+                            <div class="text-danger small">{{ form.google_meet_link.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Schedule Session</button>
+                    <a href="{% url 'exchanges:my_requests' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

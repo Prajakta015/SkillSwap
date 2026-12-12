@@ -1,0 +1,76 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Notification Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="fas fa-bell text-primary me-2"></i>
+                    <h4 class="fw-bold mb-0">Notification Preferences</h4>
+                </div>
+                <p class="text-muted mb-4">Choose which notifications you'd like to receive.</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-4">
+                        <h6 class="fw-bold mb-3">Email Notifications</h6>
+                        <div class="form-check mb-2">
+                            {{ form.email_notifications }}
+                            <label class="form-check-label" for="{{ form.email_notifications.id_for_label }}">
+                                Email Notifications
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.push_notifications }}
+                            <label class="form-check-label" for="{{ form.push_notifications.id_for_label }}">
+                                Push Notifications
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.marketing_emails }}
+                            <label class="form-check-label" for="{{ form.marketing_emails.id_for_label }}">
+                                Marketing & Promotional Emails
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <h6 class="fw-bold mb-3">Session & Activity</h6>
+                        <div class="form-check mb-2">
+                            {{ form.session_reminders }}
+                            <label class="form-check-label" for="{{ form.session_reminders.id_for_label }}">
+                                Session Reminders
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.review_requests }}
+                            <label class="form-check-label" for="{{ form.review_requests.id_for_label }}">
+                                Review Requests
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.connection_requests }}
+                            <label class="form-check-label" for="{{ form.connection_requests.id_for_label }}">
+                                Connection Requests
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.complaint_updates }}
+                            <label class="form-check-label" for="{{ form.complaint_updates.id_for_label }}">
+                                Complaint Updates
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Save Preferences</button>
+                    <a href="{% url 'settings_app:settings_index' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

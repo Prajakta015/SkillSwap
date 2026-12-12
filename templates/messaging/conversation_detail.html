@@ -1,0 +1,78 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Conversation with {{ partner.full_name|default:partner.email }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-3">
+        <div class="col-12">
+            <a href="{% url 'messaging:conversation_list' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> Back to Messages
+            </a>
+            <h5 class="fw-bold d-inline-block ms-3">{{ partner.full_name|default:partner.email }}</h5>
+            <span class="badge bg-{% if partner.is_email_verified %}success{% else %}secondary{% endif %} ms-2">
+                {% if partner.is_email_verified %}Verified{% else %}Unverified{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100 d-flex flex-column">
+                <div class="card-body p-3 d-flex flex-column">
+                    <div class="message-area flex-grow-1 overflow-auto" style="max-height: 500px;">
+                        {% if page_obj.object_list %}
+                        {% for message in page_obj %}
+                        <div class="d-flex mb-3 {% if message.sender == user %}justify-content-end{% else %}justify-content-start{% endif %}">
+                            <div class="p-2 rounded-3 {% if message.sender == user %}bg-primary text-white{% else %}bg-light text-dark{% endif %}" style="max-width: 75%;">
+                                <div class="small">{{ message.content }}</div>
+                                <div class="text-{% if message.sender == user %}white{% else %}muted{% endif %}-opacity-75 small">
+                                    {{ message.created_at|date:"h:i A" }}{% if not message.is_read and message.sender != user %} <span class="badge bg-primary bg-opacity-25 text-primary border border-primary ms-1">new</span>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="text-center text-muted py-4">No messages yet. Start the conversation!</div>
+                        {% endif %}
+                    </div>
+
+                    {% if page_obj.has_previous %}
+                    <div class="text-center py-2">
+                        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-secondary btn-sm">Load Older Messages</a>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" class="p-3 border-top">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            {{ form.content }}
+                            <button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Conversation Info</h6>
+                    <p class="text-muted small mb-2"><strong>With:</strong> {{ partner.full_name|default:partner.email }}</p>
+                    <p class="text-muted small mb-2"><strong>College:</strong> {{ partner.college or '—' }}</p>
+                    <p class="text-muted small mb-2"><strong>Course:</strong> {{ partner.course or '—' }}</p>
+                    <p class="text-muted small mb-3"><strong>Messages:</strong> {{ page_obj.paginator.count }}</p>
+                    <a href="{% url 'exchanges:student_profile' partner.id %}" class="btn btn-outline-primary btn-w-full">View Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    var msgArea = document.querySelector('.message-area');
+    if (msgArea) {
+        msgArea.scrollTop = msgArea.scrollHeight;
+    }
+</script>
+{% endblock %}

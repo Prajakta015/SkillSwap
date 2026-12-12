@@ -1,0 +1,79 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ action }} Listing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="fw-bold mb-4">{{ action }} Skill Listing</h2>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Skill</label>
+                                {{ form.skill }}
+                                {% if form.skill.errors %}
+                                    <div class="text-danger small">{{ form.skill.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Type</label>
+                                {{ form.type }}
+                                {% if form.type.errors %}
+                                    <div class="text-danger small">{{ form.type.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Experience Level</label>
+                                {{ form.experience_level }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Credits per Hour</label>
+                                {{ form.credits_per_hour }}
+                                <div class="form-text">Only applies when teaching a skill.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3 form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label fw-medium" for="{{ form.is_active.id_for_label }}">Active listing</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">{{ action }}</button>
+                    <a href="{% url 'skills:my_listings' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

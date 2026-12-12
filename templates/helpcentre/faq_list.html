@@ -1,0 +1,82 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Help Centre - FAQ{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Frequently Asked Questions</h2>
+            <p class="text-muted">Find answers to common questions about SkillSwap.</p>
+        </div>
+    </div>
+
+    {% if featured_faqs %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Featured Questions</h5>
+            <div class="row g-3">
+                {% for faq in featured_faqs %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card p-4 border-0 shadow-sm h-100">
+                        <h6 class="fw-bold">{{ faq.question }}</h6>
+                        <p class="text-muted small">{{ faq.answer|truncatewords:25 }}</p>
+                        <a href="{% url 'helpcentre:faq_category' faq.category.slug %}" class="btn btn-outline-primary btn-sm mt-3">
+                            {{ faq.category.name }}
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        {% for category in categories %}
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-2">{{ category.name }}</h5>
+                    <p class="text-muted small">{{ category.description }}</p>
+                    {% if category.faqs.exists %}
+                        <div class="d-grid gap-2">
+                            {% for faq in category.faqs.all %}
+                            <button class="btn btn-outline-primary btn-sm text-start faq-toggle" data-faq="{{ faq.id }}">
+                                <i class="fas fa-chevron-down me-2"></i>{{ faq.question }}
+                            </button>
+                            <div class="faq-answer mt-2 p-3 bg-light rounded border" id="faq-{{ faq.id }}" style="display:none;">
+                                {{ faq.answer }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small">No FAQs in this category yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.faq-toggle').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const faqId = this.getAttribute('data-faq');
+            const answer = document.getElementById('faq-' + faqId);
+            const icon = this.querySelector('i');
+            if (answer.style.display === 'none') {
+                answer.style.display = 'block';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                answer.style.display = 'none';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        });
+    });
+</script>
+{% endblock %}

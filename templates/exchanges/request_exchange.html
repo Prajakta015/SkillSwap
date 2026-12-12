@@ -1,0 +1,43 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Request Exchange{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="badge bg-primary fs-6 me-2">{{ listing.get_type_display }}</span>
+                    <h4 class="fw-bold mb-0">{{ listing.title }}</h4>
+                </div>
+                <p class="text-muted small mb-4">
+                    By {{ listing.student.full_name|default:listing.student.email }} • {{ listing.skill.name }}
+                    {% if listing.is_teaching %} • {{ listing.credits_per_hour }} credits/hour{% endif %}
+                </p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Message to Teacher (optional)</label>
+                        {{ form.message }}
+                        {% if form.message.errors %}
+                            <div class="text-danger small">{{ form.message.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>{{ listing.credits_per_hour }} credits</strong> will be reserved from your balance
+                        if this request is accepted.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Send Request</button>
+                    <a href="{% url 'skills:listing_detail' listing.id %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

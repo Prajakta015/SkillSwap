@@ -1,0 +1,44 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Announcements{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Platform Announcements</h2>
+            <p class="text-muted">Important updates from SkillSwap.</p>
+        </div>
+    </div>
+
+    {% if announcements %}
+    <div class="row g-4">
+        {% for announcement in announcements %}
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-{% if announcement.announcement_type == 'success' %}success{% elif announcement.announcement_type == 'warning' %}warning text-dark{% elif announcement.announcement_type == 'danger' %}danger{% else %}info{% endif %}">
+                            {{ announcement.get_announcement_type_display }}
+                        </span>
+                        <span class="badge bg-secondary">{{ announcement.starts_at|date:"M d, Y" }}</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ announcement.title }}</h5>
+                    <p class="text-muted">{{ announcement.content }}</p>
+                    {% if announcement.expires_at %}
+                    <div class="text-muted small mt-2">Expires: {{ announcement.expires_at|date:"M d, Y" }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-6">
+        <i class="fas fa-bullhorn text-muted" style="font-size: 3rem;"></i>
+        <h3 class="mt-3">No announcements</h3>
+        <p class="text-muted">No active announcements at this time.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Download My Data{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="fas fa-download text-primary me-2"></i>
+                    <h4 class="fw-bold mb-0">Download Your Data</h4>
+                </div>
+                <p class="text-muted mb-4">Request a copy of your personal data stored on SkillSwap.</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-check mb-3">
+                        {{ form.confirm }}
+                        <label class="form-check-label" for="{{ form.confirm.id_for_label }}">
+                            I want to download a copy of my personal data
+                        </label>
+                        {% if form.confirm.errors %}
+                            <div class="text-danger small">{{ form.confirm.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Request Data Export</button>
+                    <a href="{% url 'settings_app:settings_index' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+
+                <hr class="my-4">
+
+                <h5 class="fw-bold mb-3">Recent Exports</h5>
+                {% if recent_exports %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Requested</th>
+                                <th>Expires</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for export in recent_exports %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-{% if export.status == 'completed' %}success{% elif export.status == 'failed' %}danger{% else %}warning text-dark{% endif %}">
+                                        {{ export.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="text-muted small">{{ export.created_at|date:"M d, Y h:i A" }}</td>
+                                <td class="text-muted small">
+                                    {% if export.expires_at %}
+                                        {{ export.expires_at|date:"M d, Y" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted small">No recent exports.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h2 class="fw-bold">Dashboard</h2>
+                    <p class="text-muted">Welcome back, {{ user.full_name }}!</p>
+                </div>
+                {% if user.is_authenticated and user.role == 'student' %}
+                    <a href="{% url 'skills:create_listing' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Create Listing
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-4 text-center shadow-sm border-0 bg-white">
+                <div class="text-muted small fw-medium">Credits Balance</div>
+                <div class="fw-bold fs-4 mt-2 text-primary">{{ credits_balance }}</div>
+                <div class="text-muted small mt-2">Platform credits</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-4 text-center shadow-sm border-0 bg-white">
+                <div class="text-muted small fw-medium">Active Listings</div>
+                <div class="fw-bold fs-4 mt-2">{{ listings_count }}</div>
+                <div class="text-muted small mt-2">Teach & Learn</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-4 text-center shadow-sm border-0 bg-white">
+                <div class="text-muted small fw-medium">Pending Requests</div>
+                <div class="fw-bold fs-4 mt-2 text-warning">{{ pending_requests }}</div>
+                <div class="text-muted small mt-2">Sent & Received</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-4 text-center shadow-sm border-0 bg-white">
+                <div class="text-muted small fw-medium">Completed Sessions</div>
+                <div class="fw-bold fs-4 mt-2 text-success">{{ completed_sessions }}</div>
+                <div class="text-muted small mt-2">Finished exchanges</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Notifications -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Recent Notifications</h5>
+                    <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="list-group list-group-flush mb-0">
+                    {% if recent_notifications %}
+                        {% for n in recent_notifications %}
+                        <div class="list-group-item border-0 d-flex align-items-center p-3 {% if not n.is_read %}bg-light{% endif %}">
+                            <div class="flex-shrink-0 me-3">
+                                <i class="{{ n.icon }} fa-lg text-{% if n.type == 'success' %}success{% elif n.type == 'warning' %}warning text-dark{% elif n.type == 'error' %}danger{% else %}info{% endif %}"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-medium small">{{ n.title }}</div>
+                                <div class="text-muted smaller">{{ n.message|truncatewords:8 }}</div>
+                                <div class="text-muted tiny">{{ n.created_at|date:"M d, h:i A" }}</div>
+                            </div>
+                            {% if not n.is_read %}
+                                <span class="badge bg-primary rounded-pill">New</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="list-group-item border-0 text-center text-muted py-3">
+                        No new notifications.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Recent Credit Activity</h5>
+                    <a href="{% url 'exchanges:credit_history' %}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="list-group list-group-flush mb-0">
+                    {% if recent_transactions %}
+                        {% for txn in recent_transactions %}
+                        <div class="list-group-item border-0 d-flex justify-content-between align-items-center p-3">
+                            <div>
+                                <div class="fw-medium small">{{ txn.reference }}</div>
+                                <div class="text-muted smaller">{{ txn.description|default:"—"|truncatewords:6 }}</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-medium {% if txn.type == 'earned' %}text-success{% else %}text-danger{% endif %}">
+                                    {% if txn.type == 'earned' %}+{% else %}-{% endif %}{{ txn.amount }}
+                                </span>
+                                <div class="text-muted tiny">{{ txn.created_at|date:"M d, h:i A" }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="list-group-item border-0 text-center text-muted py-3">
+                        No transactions yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile & Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Your Profile</h5>
+                    <div class="d-flex align-items-center mb-3">
+                        {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="Profile" class="profile-avatar-md me-3">
+                        {% else %}
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3 profile-avatar-md">
+                                <i class="fas fa-user text-muted" style="font-size: 2rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <div class="fw-bold">{{ user.full_name or user.email }}</div>
+                            <div class="text-muted small">{{ user.college }} • {{ user.course }}</div>
+                        </div>
+                    </div>
+                    <hr class="my-3">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-search me-2"></i>Browse Skills
+                        </a>
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-user-edit me-2"></i>Edit Profile
+                        </a>
+                        <a href="{% url 'exchanges:my_sessions' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-calendar me-2"></i>My Sessions
+                        </a>
+                        <a href="{% url 'exchanges:my_requests' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-exchange-alt me-2"></i>My Exchanges
+                        </a>
+                        <a href="{% url 'messaging:conversation_list' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-comments me-2"></i>Messages
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

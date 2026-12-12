@@ -1,0 +1,140 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ profile_student.full_name|default:profile_student.email }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="fas fa-arrow-left me-1"></i> Back to Marketplace
+            </a>
+            <h2 class="fw-bold">{{ profile_student.full_name|default:profile_student.email }}</h2>
+            <p class="text-muted">{{ profile_student.college }} • {{ profile_student.course }}</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 text-center p-4 mb-4">
+                {% if profile_student.avatar %}
+                    <img src="{{ profile_student.avatar.url }}" alt="Profile" class="profile-avatar-md mb-3">
+                {% else %}
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3 profile-avatar-md">
+                        <i class="fas fa-user text-muted" style="font-size: 2rem;"></i>
+                    </div>
+                {% endif %}
+                <h3 class="fw-bold mb-2">{{ profile_student.full_name|default:profile_student.email }}</h3>
+                <p class="text-muted mb-3">{{ profile_student.college }} • {{ profile_student.course }}</p>
+                {% if avg_rating %}
+                    <div class="text-warning mb-2">
+                        <span class="badge bg-warning text-dark">{{ avg_rating|floatformat:1 }} <i class="fas fa-star"></i></span>
+                    </div>
+                {% else %}
+                    <div class="text-muted mb-3">No ratings yet</div>
+                {% endif %}
+                {% if user.is_authenticated and user.role == 'student' and user.id != profile_student.id %}
+                    <a href="{% url 'messaging:send_connection_request_to' profile_student.id %}" class="btn btn-primary btn-w-full mb-2">
+                        <i class="fas fa-user-plus me-1"></i> Connect
+                    </a>
+                {% endif %}
+                <a href="{% url 'messaging:all_students' %}" class="btn btn-outline-secondary btn-w-full">Back to Students</a>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Ratings & Reviews</h5>
+                        <a href="{% url 'exchanges:my_reviews_received' %}" class="btn btn-outline-primary btn-sm">View All</a>
+                    </div>
+                    {% if reviews %}
+                    <div class="row g-3">
+                        {% for review in reviews %}
+                        <div class="col-md-6">
+                            <div class="card p-3 border-0 bg-white shadow-sm">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <small class="text-muted">{{ review.reviewer.full_name|default:review.reviewer.email }}</small>
+                                    <span class="badge bg-warning text-dark">{{ review.rating }}/5</span>
+                                </div>
+                                <p class="text-muted small mb-2">{{ review.comment|default:"No comment"|truncatewords:20 }}</p>
+                                <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No reviews yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Skill Listings</h5>
+                    {% if listings %}
+                    <div class="row g-3">
+                        {% for listing in listings %}
+                        <div class="col-md-6">
+                            <div class="card p-3 border-0 bg-white shadow-sm h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-{{ listing.type|yesno:'primary,info' }}">{{ listing.get_type_display }}</span>
+                                    {% if listing.is_teaching %}<span class="badge bg-success">{{ listing.credits_per_hour }} cr/hr</span>{% endif %}
+                                </div>
+                                <h6 class="fw-bold">{{ listing.title }}</h6>
+                                <p class="text-muted small">{{ listing.skill.name }} • {{ listing.get_experience_level_display }}</p>
+                                <a href="{% url 'skills:listing_detail' listing.id %}" class="btn btn-outline-primary btn-sm mt-2">View</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No active listings.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Project Portfolio</h5>
+                        {% if user.is_authenticated and user.role == 'student' and user.id == profile_student.id %}
+                            <a href="{% url 'portfolios:create_project' %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-plus me-1"></i> Add Project
+                            </a>
+                        {% endif %}
+                    </div>
+                    {% if projects %}
+                    <div class="row g-3">
+                        {% for project in projects %}
+                        <div class="col-md-6">
+                            <div class="card p-3 border-0 bg-white shadow-sm h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    {% if project.is_featured %}
+                                        <span class="badge bg-warning text-dark">Featured</span>
+                                    {% endif %}
+                                    <span class="badge bg-{{ project.visibility|yesno:'primary,info,secondary' }}">{{ project.get_visibility_display }}</span>
+                                </div>
+                                <h6 class="fw-bold">{{ project.title }}</h6>
+                                <p class="text-muted small">{{ project.category.name|default:'Other' }} • {% if project.completion_date %}{{ project.completion_date|date:"M Y" }}{% else %}—{% endif %}</p>
+                                {% if project.technologies_list %}
+                                <div class="mb-2">
+                                    {% for tech in project.technologies_list|slice:":3" %}
+                                    <span class="badge bg-light text-dark me-1 mb-1">{{ tech }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <a href="{% url 'portfolios:project_detail' project.student.email project.slug %}" class="btn btn-outline-primary btn-sm w-100">View Project</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No projects yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

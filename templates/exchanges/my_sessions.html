@@ -1,0 +1,79 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Sessions{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">My Sessions</h2>
+            <p class="text-muted">Your scheduled and completed sessions.</p>
+        </div>
+    </div>
+
+    {% if sessions %}
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Skill</th>
+                        <th>With</th>
+                        <th>Scheduled At</th>
+                        <th>Duration</th>
+                        <th>Meet Link</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions %}
+                    <tr>
+                        <td>{{ session.exchange.listing.title }}</td>
+                        <td>
+                            {% if session.exchange.learner == user %}
+                                {{ session.exchange.teacher.full_name|default:session.exchange.teacher.email }}
+                            {% else %}
+                                {{ session.exchange.learner.full_name|default:session.exchange.learner.email }}
+                            {% endif %}
+                        </td>
+                        <td>{{ session.scheduled_at|date:"M d, Y h:i A" }}</td>
+                        <td>{{ session.duration_minutes }} min</td>
+                        <td>
+                            {% if session.google_meet_link %}
+                                <a href="{{ session.google_meet_link }}" target="_blank" class="btn btn-outline-primary btn-sm">Join Meet</a>
+                            {% else %}
+                                <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if session.status == 'scheduled' %}primary{% elif session.status == 'completed' %}success{% elif session.status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+                                {{ session.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if session.status == 'completed' %}
+                                {% if session.review %}
+                                    <span class="badge bg-info text-dark">Reviewed</span>
+                                {% else %}
+                                    <a href="{% url 'exchanges:leave_review' session.id %}" class="btn btn-outline-warning btn-sm">Review</a>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state py-6">
+        <i class="fas fa-calendar"></i>
+        <h3 class="mt-3">No sessions yet</h3>
+        <p class="text-muted">Accept an exchange request and schedule your first session.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Verify Your Skill{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 p-4">
+            <div class="text-center mb-4">
+                <i class="fas fa-certificate text-primary" style="font-size: 2.5rem;"></i>
+                <h2 class="fw-bold mt-3">Verify Your Skill</h2>
+                <p class="text-muted">Submit evidence to get your skill verified by an admin.</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Skill</label>
+                    {{ form.skill }}
+                    {% if form.skill.errors %}
+                        <div class="text-danger small">{{ form.skill.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Describe your experience</label>
+                    {{ form.description }}
+                    <div class="form-text">Tell us about your experience with this skill (projects, years of use, achievements).</div>
+                    {% if form.description.errors %}
+                        <div class="text-danger small">{{ form.description.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Evidence File</label>
+                    {{ form.evidence_file }}
+                    <div class="form-text">Upload a certificate, project link screenshot, portfolio, or other proof.</div>
+                    {% if form.evidence_file.errors %}
+                        <div class="text-danger small">{{ form.evidence_file.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-medium">Submit for Verification</button>
+                <a href="{% url 'skills:my_verifications' %}" class="btn btn-outline-secondary w-100 mt-2">View My Verifications</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

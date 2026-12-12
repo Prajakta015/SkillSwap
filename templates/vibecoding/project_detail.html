@@ -1,0 +1,199 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'vibecoding:project_list' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="fas fa-arrow-left me-1"></i> Back to Vibe Coding
+            </a>
+            <h2 class="fw-bold">{{ project.title }}</h2>
+            <div class="d-flex align-items-center mb-3">
+                <span class="badge bg-{{ project.status|yesno:'success,primary,warning,secondary' }}">{{ project.get_status_display }}</span>
+                {% if project.category %}
+                    <span class="badge bg-secondary me-2">{{ project.category.name }}</span>
+                {% endif %}
+            </div>
+            <p class="text-muted">
+                By <a href="{% url 'exchanges:student_profile' project.creator.id %}">{{ project.creator.full_name|default:project.creator.email }}</a>
+                • {{ project.created_at|date:"M d, Y" }}
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    {% if project.screenshot %}
+                    <img src="{{ project.screenshot.url }}" alt="{{ project.title }}" class="img-fluid rounded mb-4">
+                    {% endif %}
+                    <h4 class="fw-bold mb-3">Description</h4>
+                    <p>{{ project.description }}</p>
+
+                    {% if project.required_skills %}
+                    <h5 class="fw-bold mb-2">Required Skills</h5>
+                    <div class="mb-4">
+                        {% for skill in project.skills_list %}
+                        <span class="badge bg-light text-dark border me-1 mb-1">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <h5 class="fw-bold mb-3">Links</h5>
+                        {% if project.github_link %}
+                        <a href="{{ project.github_link }}" target="_blank" class="btn btn-outline-secondary btn-sm me-2">
+                            <i class="fab fa-github me-1"></i>GitHub Repository
+                        </a>
+                        {% endif %}
+                        {% if project.demo_link %}
+                        <a href="{{ project.demo_link }}" target="_blank" class="btn btn-outline-primary btn-sm me-2">
+                            <i class="fas fa-external-link-alt me-1"></i>Live Demo
+                        </a>
+                        {% endif %}
+                        {% if not project.github_link and not project.demo_link %}
+                        <p class="text-muted">No links available.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Members -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0">Team Members ({{ team_members.count }})</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if team_members %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                {% for member in team_members %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if member.user.avatar %}
+                                            <img src="{{ member.user.avatar.url }}" alt="Profile" class="rounded-circle me-2" style="width:32px;height:32px;object-fit:cover;">
+                                            {% else %}
+                                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                                                <i class="fas fa-user text-muted" style="font-size: 0.875rem;"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-medium small">{{ member.user.full_name|default:member.user.email }}</div>
+                                                <span class="badge bg-{% if member.role == 'lead' %}success{% else %}info{% endif %} text-dark">{{ member.get_role_display }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        {% if is_creator and member.user != request.user %}
+                                        <form method="post" action="{% url 'vibecoding:leave_project' project.slug %}" style="display:inline;" onsubmit="return confirm('Remove this member from the project?')">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="member_id" value="{{ member.id }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                        </form>
+                                        {% elif member.user == request.user and is_member %}
+                                        <a href="{% url 'vibecoding:leave_project' project.slug %}" class="btn btn-outline-secondary btn-sm">Leave Project</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No team members yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Resources -->
+            {% if resources %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0">Shared Resources</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for resource in resources %}
+                        <div class="list-group-item border-0 p-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="fw-medium">{{ resource.title }}</div>
+                                    <span class="badge bg-{% if resource.resource_type == 'prompt' %}primary{% elif resource.resource_type == 'tutorial' %}success{% elif resource.resource_type == 'tool' %}info{% elif resource.resource_type == 'article' %}warning{% else %}secondary{% endif %} text-dark">{{ resource.get_resource_type_display }}</span>
+                                    <p class="text-muted small mb-1">{{ resource.description|truncatewords:15 }}</p>
+                                    <a href="{{ resource.url }}" target="_blank" class="text-primary text-decoration-none fw-medium">Open Resource <i class="fas fa-external-link-alt ms-1"></i></a>
+                                </div>
+                                <div class="text-muted small">{{ resource.created_at|date:"M d, Y" }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Progress Updates -->
+            {% if progress_updates %}
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0">Recent Updates</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for update in progress_updates %}
+                        <div class="list-group-item border-0 p-3">
+                            <div class="fw-medium">{{ update.title }}</div>
+                            <p class="text-muted small mb-1">{{ update.content|truncatewords:20 }}</p>
+                            <div class="text-muted small">{{ update.created_at|date:"M d, Y h:i A" }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Project Actions</h5>
+                    <div class="d-grid gap-2">
+                        {% if request.user == project.creator %}
+                            <a href="{% url 'vibecoding:edit_project' project.slug %}" class="btn btn-outline-primary btn-w-full mb-2">
+                                <i class="fas fa-edit me-1"></i> Edit Project
+                            </a>
+                            <a href="{% url 'vibecoding:delete_project' project.slug %}" class="btn btn-outline-danger btn-w-full mb-2">
+                                <i class="fas fa-trash me-1"></i> Delete Project
+                            </a>
+                        {% elif not is_member %}
+                            <a href="{% url 'vibecoding:join_project' project.slug %}" class="btn btn-primary btn-w-full mb-2">
+                                <i class="fas fa-user-plus me-1"></i> Join Project
+                            </a>
+                        {% else %}
+                            <a href="{% url 'vibecoding:leave_project' project.slug %}" class="btn btn-outline-secondary btn-w-full mb-2">
+                                <i class="fas fa-user-times me-1"></i> Leave Project
+                            </a>
+                        {% endif %}
+
+                        {% if request.user.is_authenticated and user.role == 'student' %}
+                            <a href="{% url 'vibecoding:add_resource' project.slug %}" class="btn btn-outline-primary btn-w-full mb-2">
+                                <i class="fas fa-file-alt me-1"></i> Add Resource
+                            </a>
+                            <a href="{% url 'vibecoding:add_progress_update' project.slug %}" class="btn btn-outline-primary btn-w-full mb-2">
+                                <i class="fas fa-chart-line me-1"></i> Add Progress Update
+                            </a>
+                            <a href="{% url 'vibecoding:report_project' project.slug %}" class="btn btn-outline-danger btn-w-full">
+                                <i class="fas fa-flag me-1"></i> Report Project
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

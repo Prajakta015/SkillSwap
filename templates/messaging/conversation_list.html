@@ -1,0 +1,58 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Messages</h2>
+            <p class="text-muted">Your conversations with connected students.</p>
+            <a href="{% url 'messaging:all_students' %}" class="btn btn-primary float-end">
+                <i class="fas fa-user-plus me-1"></i> Find Students
+            </a>
+        </div>
+    </div>
+
+    {% if conversations %}
+    <div class="card shadow-sm border-0">
+        <div class="list-group list-group-flush mb-0">
+            {% for conv in conversations %}
+            <a href="{% url 'messaging:conversation_detail' conv.connection.id %}" class="list-group-item list-group-item-action d-flex align-items-center {% if conv.unread_count > 0 %}bg-light{% endif %} border-0">
+                <div class="flex-shrink-0">
+                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" style="width:48px;height:48px;">
+                        <span class="fw-bold">{{ conv.partner.full_name|slice:":1"|upper }}{{ conv.partner.email|slice:"1:2"|upper }}</span>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <div class="d-flex justify-content-between align-items-center w-100">
+                        <div>
+                            <h6 class="fw-medium mb-1">{{ conv.partner.full_name|default:conv.partner.email }}</h6>
+                            <p class="text-muted small mb-0">{% if conv.last_message %}{{ conv.last_message.content|truncatechars:40 }}{% else %}No messages yet{% endif %}</p>
+                        </div>
+                        <div class="text-end">
+                            {% if conv.unread_count > 0 %}
+                                <span class="badge bg-primary rounded-pill">{{ conv.unread_count }}</span><br>
+                            {% endif %}
+                            <small class="text-muted">
+                                {% if conv.last_message %}{{ conv.last_message.created_at|date:"M d, h:i A" }}{% else %}{{ conv.connection.created_at|date:"M d, Y" }}{% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state py-6">
+        <i class="fas fa-comments"></i>
+        <h3 class="mt-3">No conversations yet</h3>
+        <p class="text-muted">Connect with students to start messaging.</p>
+        <a href="{% url 'messaging:all_students' %}" class="btn btn-primary mt-3">
+            <i class="fas fa-user-plus me-1"></i> Find Students
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

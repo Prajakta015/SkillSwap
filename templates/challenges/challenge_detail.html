@@ -1,0 +1,152 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ challenge.title }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'challenges:challenge_list' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="fas fa-arrow-left me-1"></i> Back to Challenges
+            </a>
+            <h2 class="fw-bold">{{ challenge.title }}</h2>
+            <div class="d-flex align-items-center mb-3">
+                <span class="badge bg-{% if challenge.is_active %}success{% else %}secondary{% endif %} me-2">
+                    {% if challenge.is_active %}Active{% else %}{{ challenge.get_status_display }}{% endif %}
+                </span>
+                <span class="badge bg-primary me-2">{{ challenge.reward_credits }} credits</span>
+                <span class="badge bg-info text-dark">{{ challenge.start_date|date:"M d" }} to {{ challenge.end_date|date:"M d, Y" }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Description</h5>
+                    <p>{{ challenge.description }}</p>
+                    <p class="text-muted small">Created by {{ challenge.created_by.full_name|default:challenge.created_by.email }} on {{ challenge.created_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+
+            {% if user.is_authenticated and user.role == 'student' %}
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Submit Your Entry</h5>
+                    {% if user_submission %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You have already submitted to this challenge (status: {{ user_submission.get_status_display }}).
+                        {% if user_submission.reward_awarded > 0 %}
+                            <br><strong>Reward awarded: {{ user_submission.reward_awarded }} credits</strong>
+                        {% endif %}
+                    </div>
+                    {% elif challenge.is_active %}
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-medium d-block">Description</label>
+                            {{ form.description }}
+                            <div class="form-text">Describe your submission (what you built, how you solved it, etc.).</div>
+                            {% if form.description.errors %}
+                                <div class="text-danger small">{{ form.description.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-medium d-block">Submission File</label>
+                            {{ form.submission_file }}
+                            <div class="form-text">Upload your code, project file, or evidence.</div>
+                            {% if form.submission_file.errors %}
+                                <div class="text-danger small">{{ form.submission_file.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary px-4 fw-medium">Submit Entry</button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i> This challenge is not currently active.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if submissions %}
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0">Submissions ({{ submissions.count }})</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th>Reward</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub in submissions %}
+                            <tr>
+                                <td>{{ sub.student.full_name|default:sub.student.email }}</td>
+                                <td>
+                                    <span class="badge bg-{% if sub.status == 'accepted' %}success{% elif sub.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">
+                                        {{ sub.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if sub.reward_awarded > 0 %}+{{ sub.reward_awarded }} credits{% else %}—{% endif %}
+                                </td>
+                                <td class="text-muted small">{{ sub.submitted_at|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Challenge Details</h5>
+                    <p class="text-muted small mb-2"><strong>Reward:</strong> {{ challenge.reward_credits }} credits</p>
+                    <p class="text-muted small mb-2"><strong>Starts:</strong> {{ challenge.start_date|date:"M d, Y h:i A" }}</p>
+                    <p class="text-muted small mb-2"><strong>Ends:</strong> {{ challenge.end_date|date:"M d, Y h:i A" }}</p>
+                    <p class="text-muted small mb-2"><strong>Status:</strong> 
+                        {% if challenge.is_active %}<span class="badge bg-success">Active</span>
+                        {% elif challenge.has_ended %}<span class="badge bg-secondary">Ended</span>
+                        {% else %}<span class="badge bg-warning text-dark">Draft</span>{% endif %}
+                    </p>
+                    <p class="text-muted small mb-3"><strong>Created by:</strong> {{ challenge.created_by.full_name|default:challenge.created_by.email }}</p>
+
+                    {% if user.is_authenticated and user.role == 'student' and not user_submission and challenge.is_active %}
+                        <a href="{% url 'challenges:submit_challenge' challenge.id %}" class="btn btn-primary btn-w-full mb-2">
+                            <i class="fas fa-paper-plane me-1"></i> Submit Entry
+                        </a>
+                    {% elif user_submission %}
+                        <a href="{% url 'challenges:my_submissions' %}" class="btn btn-outline-primary btn-w-full mb-2">
+                            <i class="fas fa-file-alt me-1"></i> My Submission
+                        </a>
+                    {% endif %}
+                    {% if user.is_authenticated %}
+                    {% if user.role == 'admin' or user.role == 'company' %}
+                    {% if user == challenge.created_by %}
+                        <a href="{% url 'challenges:edit_challenge' challenge.id %}" class="btn btn-outline-secondary btn-w-full">
+                            <i class="fas fa-edit me-1"></i> Edit Challenge
+                        </a>
+                    {% endif %}
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ action }} Vibe Project{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="fw-bold mb-4">{{ action }} Vibe Project</h2>
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Project Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Slug (URL)</label>
+                        {{ form.slug }}
+                        <div class="form-text">A unique URL-friendly identifier for your project.</div>
+                        {% if form.slug.errors %}
+                            <div class="text-danger small">{{ form.slug.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Description</label>
+                        {{ form.description }}
+                        <div class="form-text">Describe your project idea — what you want to build, what AI tools you'll use, etc.</div>
+                        {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Category</label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger small">{{ form.category.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Status</label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="text-danger small">{{ form.status.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Required Skills</label>
+                        {{ form.required_skills }}
+                        <div class="form-text">Comma-separated skills needed (e.g., Python, React, Figma, Tailwind CSS)</div>
+                        {% if form.required_skills.errors %}
+                            <div class="text-danger small">{{ form.required_skills.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">GitHub Repository</label>
+                                {{ form.github_link }}
+                                {% if form.github_link.errors %}
+                                    <div class="text-danger small">{{ form.github_link.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Live Demo URL</label>
+                                {{ form.demo_link }}
+                                {% if form.demo_link.errors %}
+                                    <div class="text-danger small">{{ form.demo_link.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Screenshot (optional)</label>
+                        {{ form.screenshot }}
+                        {% if form.screenshot.errors %}
+                            <div class="text-danger small">{{ form.screenshot.errors|striptags }}</div>
+                        {% endif %}
+                        <div class="form-text">Upload a screenshot of your project (JPG, PNG, WEBP, max 5 MB).</div>
+                    </div>
+
+                    <div class="form-group mb-3 form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label fw-medium" for="{{ form.is_active.id_for_label }}">Active project</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">{{ action }}</button>
+                    <a href="{% url 'vibecoding:project_list' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

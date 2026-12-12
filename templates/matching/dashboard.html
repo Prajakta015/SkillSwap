@@ -1,0 +1,209 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Smart Skill Matching{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Smart Skill Matching</h2>
+            <p class="text-muted">Discover students whose skills complement yours. Based on your teach/learn listings and preferences.</p>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="badge bg-primary">{{ total_recommendations }} matches found</span>
+                <div class="btn-group">
+                    <a href="{% url 'matching:regenerate_recommendations' %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-sync-alt me-1"></i> Regenerate
+                    </a>
+                    <a href="{% url 'matching:skill_preferences' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-cog me-1"></i> Preferences
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended for You -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Recommended for You</h5>
+            {% if stored_recommendations %}
+            <div class="row g-3">
+                {% for rec in stored_recommendations %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card p-3 border-0 shadow-sm h-100 d-flex flex-column">
+                        <div class="d-flex align-items-start mb-2">
+                            <span class="badge bg-{{ rec.reason|yesno:'success,primary,warning,info,secondary' }}">{{ rec.get_reason_display }}</span>
+                            <span class="badge bg-dark ms-2">{{ rec.match_score }}% match</span>
+                        </div>
+                        <h6 class="fw-bold">{{ rec.to_student.full_name|default:rec.to_student.email }}</h6>
+                        <p class="text-muted small">{{ rec.explanation }}</p>
+                        <a href="{% url 'matching:recommendation_detail' rec.id %}" class="btn btn-outline-primary btn-sm mt-auto">View Profile</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-search text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2">No recommendations yet. Complete your profile and skill listings to get matched.</p>
+                <a href="{% url 'matching:regenerate_recommendations' %}" class="btn btn-primary">Generate Recommendations</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Can Teach You -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">People Who Can Teach You</h5>
+            <p class="text-muted small">These students offer to teach skills you want to learn.</p>
+            {% if can_teach_you %}
+            <div class="row g-3">
+                {% for rec in can_teach_you %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card p-3 border-0 shadow-sm h-100 d-flex flex-column">
+                        <div class="d-flex align-items-start mb-2">
+                            <span class="badge bg-success">{{ rec.get_reason_display }}</span>
+                            <span class="badge bg-dark ms-2">{{ rec.match_score }}% match</span>
+                        </div>
+                        <h6 class="fw-bold">{{ rec.to_student.full_name|default:rec.to_student.email }}</h6>
+                        <p class="text-muted small">{{ rec.explanation }}</p>
+                        <div class="mt-auto">
+                            <a href="{% url 'matching:recommendation_detail' rec.id %}" class="btn btn-outline-primary btn-sm w-100">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-3">
+                <p class="text-muted">No matches found. Add skills you want to learn in your preferences.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Can Learn From You -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">People Who Want to Learn From You</h5>
+            <p class="text-muted small">These students want to learn skills you can teach.</p>
+            {% if can_learn_from_you %}
+            <div class="row g-3">
+                {% for rec in can_learn_from_you %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card p-3 border-0 shadow-sm h-100 d-flex flex-column">
+                        <div class="d-flex align-items-start mb-2">
+                            <span class="badge bg-info text-dark">{{ rec.get_reason_display }}</span>
+                            <span class="badge bg-dark ms-2">{{ rec.match_score }}% match</span>
+                        </div>
+                        <h6 class="fw-bold">{{ rec.to_student.full_name|default:rec.to_student.email }}</h6>
+                        <p class="text-muted small">{{ rec.explanation }}</p>
+                        <div class="mt-auto">
+                            <a href="{% url 'matching:recommendation_detail' rec.id %}" class="btn btn-outline-primary btn-sm w-100">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-3">
+                <p class="text-muted">No matches found. Add skills you can teach in your preferences.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Similar Interests -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Similar Interests</h5>
+            <p class="text-muted small">Students who want to learn the same skills as you.</p>
+            {% if similar_interests %}
+            <div class="row g-3">
+                {% for rec in similar_interests %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card p-3 border-0 shadow-sm h-100 d-flex flex-column">
+                        <div class="d-flex align-items-start mb-2">
+                            <span class="badge bg-warning text-dark">{{ rec.get_reason_display }}</span>
+                            <span class="badge bg-dark ms-2">{{ rec.match_score }}% match</span>
+                        </div>
+                        <h6 class="fw-bold">{{ rec.to_student.full_name|default:rec.to_student.email }}</h6>
+                        <p class="text-muted small">{{ rec.explanation }}</p>
+                        <div class="mt-auto">
+                            <a href="{% url 'matching:recommendation_detail' rec.id %}" class="btn btn-outline-primary btn-sm w-100">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-3">
+                <p class="text-muted">No similar interest matches found.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Complementary Skills -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Complementary Skills</h5>
+            <p class="text-muted small">You teach what they want to learn, and they teach what you want to learn.</p>
+            {% if complementary %}
+            <div class="row g-3">
+                {% for rec in complementary %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card p-3 border-0 shadow-sm h-100 d-flex flex-column">
+                        <div class="d-flex align-items-start mb-2">
+                            <span class="badge bg-primary">{{ rec.get_reason_display }}</span>
+                            <span class="badge bg-dark ms-2">{{ rec.match_score }}% match</span>
+                        </div>
+                        <h6 class="fw-bold">{{ rec.to_student.full_name|default:rec.to_student.email }}</h6>
+                        <p class="text-muted small">{{ rec.explanation }}</p>
+                        <div class="mt-auto">
+                            <a href="{% url 'matching:recommendation_detail' rec.id %}" class="btn btn-outline-primary btn-sm w-100">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-3">
+                <p class="text-muted">No complementary matches found.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recently Active -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Recently Active Students</h5>
+            <p class="text-muted small">Students active in the last 7 days.</p>
+            {% if recently_active %}
+            <div class="row g-3">
+                {% for student in recently_active %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card p-3 border-0 shadow-sm h-100 d-flex flex-column">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                        <h6 class="fw-bold">{{ student.full_name|default:student.email }}</h6>
+                        <p class="text-muted small">{{ student.college }} • {{ student.course }}</p>
+                        <div class="mt-auto">
+                            <a href="{% url 'exchanges:student_profile' student.id %}" class="btn btn-outline-primary btn-sm w-100">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-3">
+                <p class="text-muted">No recently active students found.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

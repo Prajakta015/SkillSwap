@@ -1,0 +1,48 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Leave a Review{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="badge bg-success fs-6 me-2">Completed</span>
+                    <h4 class="fw-bold mb-0">Leave a Review</h4>
+                </div>
+                <p class="text-muted small mb-4">
+                    Session: <strong>{{ session.exchange.listing.title }}</strong> •
+                    Rating <strong>{{ rated_student.full_name|default:rated_student.email }}</strong>
+                </p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-medium d-block">Your Rating</label>
+                        <div class="d-flex align-items-center">
+                            {{ form.rating }}
+                            {% if form.rating.errors %}
+                                <div class="text-danger small ms-2">{{ form.rating.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-text">1 = Poor, 5 = Excellent</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-medium d-block">Comment</label>
+                        {{ form.comment }}
+                        {% if form.comment.errors %}
+                            <div class="text-danger small">{{ form.comment.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Submit Review</button>
+                    <a href="{% url 'exchanges:my_sessions' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

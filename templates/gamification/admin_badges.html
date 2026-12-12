@@ -1,0 +1,62 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Badge Management{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Badge Management</h2>
+            <p class="text-muted">Manage achievement badges on the platform.</p>
+        </div>
+    </div>
+
+    {% if badges %}
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Badge</th>
+                        <th>Name</th>
+                        <th>Tier</th>
+                        <th>Category</th>
+                        <th>Active</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for badge in badges %}
+                    <tr>
+                        <td>
+                            <i class="{{ badge.icon }} me-2" style="color: {{ badge.color }};"></i>
+                        </td>
+                        <td>{{ badge.name }}</td>
+                        <td>
+                            <span class="badge bg-{% if badge.tier == 'bronze' %}secondary{% elif badge.tier == 'silver' %}info{% elif badge.tier == 'gold' %}warning text-dark{% else %}dark{% endif %}">
+                                {{ badge.get_tier_display }}
+                            </span>
+                        </td>
+                        <td>{{ badge.get_category_display }}</td>
+                        <td>
+                            {% if badge.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted small">{{ badge.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-6">
+        <i class="fas fa-badge text-muted" style="font-size: 3rem;"></i>
+        <h3 class="mt-3">No badges found</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

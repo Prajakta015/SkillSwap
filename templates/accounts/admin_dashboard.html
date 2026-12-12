@@ -1,0 +1,168 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Admin Dashboard</h2>
+            <p class="text-muted">Platform overview and moderation.</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-4 text-center shadow-sm border-0 bg-white">
+                <div class="text-muted small fw-medium">Total Students</div>
+                <div class="fw-bold fs-4 mt-2 text-primary">{{ total_students }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-4 text-center shadow-sm border-0 bg-white">
+                <div class="text-muted small fw-medium">Companies</div>
+                <div class="fw-bold fs-4 mt-2 text-primary">{{ total_companies }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-4 text-center shadow-sm border-0 bg-white">
+                <div class="text-muted small fw-medium">Active Listings</div>
+                <div class="fw-bold fs-4 mt-2">{{ total_listings }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-4 text-center shadow-sm border-0 bg-white">
+                <div class="text-muted small fw-medium">Pending Complaints</div>
+                <div class="fw-bold fs-4 mt-2 text-warning">{{ pending_complaints }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Platform Overview</h5>
+                    <div class="row g-4 text-center">
+                        <div class="col-6 col-md-3">
+                            <div class="fw-bold text-success">{{ total_exchanges }}</div>
+                            <div class="text-muted small">Exchanges</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fw-bold text-info">{{ total_sessions }}</div>
+                            <div class="text-muted small">Sessions</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fw-bold text-warning">{{ completed_sessions }}</div>
+                            <div class="text-muted small">Completed</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fw-bold text-danger">{{ pending_exchanges }}</div>
+                            <div class="text-muted small">Pending</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fw-bold text-primary">{{ total_connections }}</div>
+                            <div class="text-muted small">Connections</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fw-bold text-secondary">{{ total_messages }}</div>
+                            <div class="text-muted small">Messages</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fw-bold text-dark">{{ total_challenges }}</div>
+                            <div class="text-muted small">Challenges</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fw-bold text-success">+{{ total_credits }}</div>
+                            <div class="text-muted small">Credits Earned</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Recent Complaints</h5>
+                    <a href="{% url 'complaints:admin_complaints' %}" class="btn btn-outline-primary btn-sm">Manage All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Reporter</th>
+                                <th>Reported User</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in recent_complaints %}
+                            <tr>
+                                <td>{{ c.title }}</td>
+                                <td>{{ c.reporter.full_name|default:c.reporter.email }}</td>
+                                <td>{{ c.reported_user.full_name|default:c.reported_user.email }}</td>
+                                <td>
+                                    <span class="badge bg-{% if c.status == 'pending' %}warning text-dark{% elif c.status == 'reviewed' %}info{% elif c.status == 'resolved' %}success{% else %}danger{% endif %}">
+                                        {{ c.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="text-muted small">{{ c.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">No complaints.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0">Recent Registrations</h5>
+                </div>
+                <div class="list-group list-group-flush mb-0">
+                    {% for u in recent_users %}
+                    <div class="list-group-item border-0 d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <div class="fw-medium small">{{ u.full_name|default:u.email }}</div>
+                            <div class="text-muted smaller">{{ u.email }}</div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-{% if u.role == 'admin' %}danger{% elif u.role == 'company' %}info{% else %}primary{% endif %}">{{ u.get_role_display }}</span>
+                            <div class="text-muted tiny">{{ u.date_joined|date:"M d" }}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item border-0 text-center text-muted py-3">No users.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Quick Actions</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'complaints:admin_complaints' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-gavel me-2"></i> Moderate Complaints
+                        </a>
+                        <a href="{% url 'admin:index' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-cog me-2"></i> Django Admin
+                        </a>
+                        <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-search me-2"></i> Browse Marketplace
+                        </a>
+                        <a href="{% url 'settings_app:admin_permanent_deletion' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-trash me-2"></i> Permanent Deletions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

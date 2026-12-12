@@ -1,0 +1,85 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Create Announcement{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="fw-bold mb-4">Create Announcement</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Content</label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                            <div class="text-danger small">{{ form.content.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Type</label>
+                                {{ form.announcement_type }}
+                                {% if form.announcement_type.errors %}
+                                    <div class="text-danger small">{{ form.announcement_type.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Target Roles</label>
+                                {{ form.target_roles }}
+                                <div class="form-text">Comma-separated: all, student, company, admin</div>
+                                {% if form.target_roles.errors %}
+                                    <div class="text-danger small">{{ form.target_roles.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Starts At</label>
+                                {{ form.starts_at }}
+                                {% if form.starts_at.errors %}
+                                    <div class="text-danger small">{{ form.starts_at.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Expires At</label>
+                                {{ form.expires_at }}
+                                {% if form.expires_at.errors %}
+                                    <div class="text-danger small">{{ form.expires_at.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3 form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label fw-medium" for="{{ form.is_active.id_for_label }}">Active</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Create Announcement</button>
+                    <a href="{% url 'core_improvements:admin_announcements' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

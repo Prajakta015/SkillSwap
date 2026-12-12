@@ -1,0 +1,93 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Onboarding Tutorial{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Onboarding Tutorial</h2>
+            <p class="text-muted">Track your onboarding progress.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    {% if state.is_completed %}
+                    <div class="text-center py-4">
+                        <div class="bg-success rounded-circle p-3 mx-auto mb-3" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-check text-white fa-2x"></i>
+                        </div>
+                        <h3 class="fw-bold">Onboarding Complete!</h3>
+                        <p class="text-muted">You've completed the onboarding tutorial.</p>
+                        <a href="{% url 'skills:marketplace' %}" class="btn btn-primary mt-3">Start Exploring</a>
+                    </div>
+                    {% else %}
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="badge bg-primary rounded-circle p-2 me-3" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
+                            <span class="fw-bold">{{ state.current_step }}</span>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">Step {{ state.current_step }}</h5>
+                            <div class="text-muted small">Continue your onboarding journey</div>
+                        </div>
+                    </div>
+                    <div class="progress mb-3" style="height: 24px;">
+                        <div class="progress-bar bg-success" style="width: {{ state.current_step|mul:20 }}%"></div>
+                    </div>
+                    <div class="text-muted small text-center">{{ state.current_step }}/5 steps completed</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Onboarding Steps</h5>
+                    <div class="row g-4">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card p-3 border-0 bg-light text-center">
+                                <div class="badge bg-{% if state.current_step >= 1 %}success{% else %}secondary{% endif %} mb-2">1</div>
+                                <div class="fw-medium">Register & Verify</div>
+                                <div class="text-muted small">Complete your email verification</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card p-3 border-0 bg-light text-center">
+                                <div class="badge bg-{% if state.current_step >= 2 %}success{% else %}secondary{% endif %} mb-2">2</div>
+                                <div class="fw-medium">Complete Profile</div>
+                                <div class="text-muted small">Add your college, course, and bio</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card p-3 border-0 bg-light text-center">
+                                <div class="badge bg-{% if state.current_step >= 3 %}success{% else %}secondary{% endif %} mb-2">3</div>
+                                <div class="fw-medium">Add Skills</div>
+                                <div class="text-muted small">Add skills you can teach and learn</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card p-3 border-0 bg-light text-center">
+                                <div class="badge bg-{% if state.current_step >= 4 %}success{% else %}secondary{% endif %} mb-2">4</div>
+                                <div class="fw-medium">Create Listing</div>
+                                <div class="text-muted small">Create your first skill listing</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card p-3 border-0 bg-light text-center">
+                                <div class="badge bg-{% if state.current_step >= 5 %}success{% else %}secondary{% endif %} mb-2">5</div>
+                                <div class="fw-medium">First Session</div>
+                                <div class="text-muted small">Complete your first session</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Session Reminders{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Session Reminders</h2>
+            <p class="text-muted">Manage your session reminders.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Session</th>
+                                <th>Reminder Type</th>
+                                <th>Session Time</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reminder in reminders %}
+                            <tr>
+                                <td>
+                                    <a href="#" class="text-decoration-none">{{ reminder.session.exchange.listing.title }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if reminder.reminder_type == '24h' %}primary{% elif reminder.reminder_type == '12h' %}info{% elif reminder.reminder_type == '1h' %}warning{% else %}danger{% endif %}">
+                                        {{ reminder.get_reminder_type_display }}
+                                    </span>
+                                </td>
+                                <td>{{ reminder.session.scheduled_at|date:"M d, Y h:i A" }}</td>
+                                <td>
+                                    {% if reminder.sent %}
+                                    <span class="badge bg-success">Sent</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ reminder.created_at|date:"M d, Y h:i A" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if not reminders %}
+    <div class="text-center py-6">
+        <i class="fas fa-bell text-muted" style="font-size: 3rem;"></i>
+        <h3 class="mt-3">No reminders</h3>
+        <p class="text-muted">Schedule a session to get reminders.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

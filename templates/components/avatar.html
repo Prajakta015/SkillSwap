@@ -1,0 +1,41 @@
+{% comment %}
+Avatar component - LinkedIn/Internshala style
+Usage:
+  {% include 'components/avatar.html' with user=user size='md' ring=False %}
+  {% include 'components/avatar.html' with src=url alt=name size='lg' %}
+  {% include 'components/avatar.html' with initials='JS' size='xl' ring=True %}
+{% endcomment %}
+
+{% load static %}
+
+{% comment %} Default values {% endcomment %}
+{% with avatar_size=size|default:'md' avatar_ring=ring|default:False avatar_initial=initials|default:'' avatar_src=src|default:'' avatar_alt=alt|default:'' %}
+  {% comment %} Size mapping {% endcomment %}
+  {% if avatar_size == 'sm' %}{% set size_class = 'avatar-sm' %}{% set font_size = 'font-size-xs' %}
+  {% elif avatar_size == 'md' %}{% set size_class = 'avatar-md' %}{% set font_size = 'font-size-sm' %}
+  {% elif avatar_size == 'lg' %}{% set size_class = 'avatar-lg' %}{% set font_size = 'font-size-base' %}
+  {% elif avatar_size == 'xl' %}{% set size_class = 'avatar-xl' %}{% set font_size = 'font-size-xl' %}
+  {% else %}{% set size_class = 'avatar-md' %}{% set font_size = 'font-size-sm' %}{% endif %}
+
+  {% if avatar_src %}
+    <img src="{{ avatar_src }}" alt="{{ avatar_alt }}" class="avatar {{ size_class }}" loading="lazy">
+  {% else %}
+    <div class="avatar {{ size_class }} {{ font_size }}" aria-label="{{ avatar_alt|default:avatar_initial }}">
+      {{ avatar_initial|default:"?" }}
+    </div>
+  {% endif %}
+
+  {% if avatar_ring %}
+  <style>
+    .avatar-ring::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 2px solid var(--color-primary);
+      animation: pulse-ring 2s infinite;
+    }
+    @keyframes pulse-ring { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  </style>
+  {% endif %}
+{% endwith %}

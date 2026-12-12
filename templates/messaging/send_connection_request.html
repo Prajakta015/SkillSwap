@@ -1,0 +1,31 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Connect with Students{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="fw-bold mb-4">Connect with a Student</h2>
+                <p class="text-muted mb-4">Send a connection request to another student to start messaging.</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-medium d-block">Select Student</label>
+                        {{ form.to_student }}
+                        {% if form.to_student.errors %}
+                            <div class="text-danger small">{{ form.to_student.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Send Request</button>
+                    <a href="{% url 'messaging:my_connections' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

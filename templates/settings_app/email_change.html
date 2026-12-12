@@ -1,0 +1,47 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Change Email{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="fas fa-envelope text-primary me-2"></i>
+                    <h4 class="fw-bold mb-0">Change Email</h4>
+                </div>
+                <p class="text-muted mb-4">Enter your new email address. We'll send a confirmation code to verify it.</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Current Password</label>
+                        {{ form.current_password }}
+                        {% if form.current_password.errors %}
+                            <div class="text-danger small">{{ form.current_password.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">New Email Address</label>
+                        {{ form.new_email }}
+                        {% if form.new_email.errors %}
+                            <div class="text-danger small">{{ form.new_email.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert alert-info mb-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Your current email is: <strong>{{ user.email }}</strong>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Send Confirmation Code</button>
+                    <a href="{% url 'settings_app:settings_index' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

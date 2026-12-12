@@ -1,0 +1,115 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Contribution Level{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Contribution Level</h2>
+            <p class="text-muted">Your contributions to the SkillSwap community.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="fas fa-chart-line text-primary me-3" style="font-size: 2rem;"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ contribution.level_name }}</h5>
+                            <div class="text-muted small">Level {{ contribution.level }}</div>
+                        </div>
+                    </div>
+                    <div class="progress mb-3" style="height: 10px; background: #e2e8f0;">
+                        <div class="progress-bar bg-primary" style="width: {{ contribution.progress_to_next_level }}%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted small">{{ contribution.total_points }}</div>
+                        <span class="text-muted small">Total Points</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Activity Breakdown</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                <tr>
+                                    <td class="fw-medium">Sessions Taught</td>
+                                    <td class="text-end fw-bold">{{ sessions_taught }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">Sessions Learned</td>
+                                    <td class="text-end fw-bold">{{ sessions_learned }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">Reviews Given</td>
+                                    <td class="text-end fw-bold">{{ reviews_given }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">Skill Listings</td>
+                                    <td class="text-end fw-bold">{{ listings_created }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">Skills Verified</td>
+                                    <td class="text-end fw-bold">{{ verifications }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">Challenge Submissions</td>
+                                    <td class="text-end fw-bold">{{ challenges_accepted }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">How Points Are Calculated</h5>
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-light rounded">
+                                <i class="fas fa-chalkboard-teacher text-primary mb-2"></i>
+                                <div class="fw-bold">+10 pts</div>
+                                <div class="text-muted small">per session taught</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-light rounded">
+                                <i class="fas fa-book text-success mb-2"></i>
+                                <div class="fw-bold">+5 pts</div>
+                                <div class="text-muted small">per session learned</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-light rounded">
+                                <i class="fas fa-comment text-info mb-2"></i>
+                                <div class="fw-bold">+2 pts</div>
+                                <div class="text-muted small">per review given</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-light rounded">
+                                <i class="fas fa-file-alt text-warning mb-2"></i>
+                                <div class="fw-bold">+5 pts</div>
+                                <div class="text-muted small">per skill listing</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

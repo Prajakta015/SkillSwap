@@ -1,0 +1,113 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Skill Marketplace{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Skill Marketplace</h2>
+            <p class="text-muted">Browse skills students want to teach or learn.</p>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="card mb-4 p-4 border-0 bg-white shadow-sm">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-medium small">Search skills, titles, or students</label>
+                <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="e.g. Python, Guitar">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-medium small">Skill</label>
+                <select name="skill" class="form-select">
+                    <option value="">All skills</option>
+                    {% for s in skills %}
+                        <option value="{{ s.id }}" {% if skill_filter|stringformat:"s" == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-medium small">Type</label>
+                <select name="type" class="form-select">
+                    <option value="">All</option>
+                    {% for val, label in type_choices %}
+                        <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-medium small">Level</label>
+                <select name="level" class="form-select">
+                    <option value="">All levels</option>
+                    {% for val, label in level_choices %}
+                        <option value="{{ val }}" {% if level_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary btn-w-full">Filter</button>
+            </div>
+            {% if query or skill_filter or type_filter or level_filter %}
+                <div class="col-12 mt-2">
+                    <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-secondary btn-w-full">Clear filters</a>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Listings -->
+    {% if page_obj.object_list %}
+    <div class="row g-4">
+        {% for listing in page_obj %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-{{ listing.type|yesno:'primary,info' }}">{{ listing.get_type_display }}</span>
+                        {% if listing.is_teaching %}
+                            <span class="badge bg-success">{{ listing.credits_per_hour}} credits/hr</span>
+                        {% endif %}
+                    </div>
+                    <h5 class="card-title fw-bold">{{ listing.title }}</h5>
+                    <p class="card-text text-muted small">{{ listing.skill.name }} — {{ listing.get_experience_level_display }}</p>
+                    <p class="card-text text-muted small flex-grow-1">{{ listing.description|truncatewords:20 }}</p>
+                    <div class="mt-auto pt-3">
+                        <p class="text-muted small mb-1">By {{ listing.student.full_name|default:listing.student.email }}</p>
+                        <p class="text-muted small mb-0">{{ listing.student.college }}</p>
+                        <a href="{% url 'skills:listing_detail' listing.id %}" class="btn btn-outline-primary btn-w-full mt-3">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <nav>
+        <ul class="pagination justify-content-center mt-4">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}{% if skill_filter %}&skill={{ skill_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}{% if level_filter %}&level={{ level_filter }}{% endif %}">First</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if skill_filter %}&skill={{ skill_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}{% if level_filter %}&level={{ level_filter }}{% endif %}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if skill_filter %}&skill={{ skill_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}{% if level_filter %}&level={{ level_filter }}{% endif %}">Next</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if skill_filter %}&skill={{ skill_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}{% if level_filter %}&level={{ level_filter }}{% endif %}">Last</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <div class="empty-state py-6">
+        <i class="fas fa-search"></i>
+        <h3 class="mt-3">No listings found</h3>
+        <p class="text-muted">Try adjusting your filters or be the first to create a listing.</p>
+        {% if user.is_authenticated and user.role == 'student' %}
+            <a href="{% url 'skills:create_listing' %}" class="btn btn-primary mt-3">
+                <i class="fas fa-plus me-2"></i> Create a Listing
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

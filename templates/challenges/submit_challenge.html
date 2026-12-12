@@ -1,0 +1,44 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Submit to {{ challenge.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="badge bg-primary fs-6 me-2">{{ challenge.reward_credits }} credits</span>
+                    <h4 class="fw-bold mb-0">Submit Entry</h4>
+                </div>
+                <p class="text-muted small mb-4">{{ challenge.title }} • Ends {{ challenge.end_date|date:"M d, Y" }}</p>
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Description</label>
+                        {{ form.description }}
+                        <div class="form-text">Describe your submission — what you built, how you solved it, screenshots, etc.</div>
+                        {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Submission File</label>
+                        {{ form.submission_file }}
+                        <div class="form-text">Upload your code, project file, or evidence of your solution.</div>
+                        {% if form.submission_file.errors %}
+                            <div class="text-danger small">{{ form.submission_file.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Submit Entry</button>
+                    <a href="{% url 'challenges:challenge_detail' challenge.id %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

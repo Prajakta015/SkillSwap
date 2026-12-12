@@ -1,0 +1,141 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Streaks{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">My Streaks</h2>
+            <p class="text-muted">Track your consecutive days of learning and teaching.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Learning Streak -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-success rounded-circle p-3 me-3" style="width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-book text-white fa-2x"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">Learning Streak</h5>
+                            <div class="text-muted small">Days of consecutive learning</div>
+                        </div>
+                    </div>
+                    {% if learning_streak %}
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="text-center">
+                                <div class="fw-bold text-success fs-3">{{ learning_streak.current_streak }}</div>
+                                <div class="text-muted small">Current Streak</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <div class="fw-bold text-info fs-3">{{ learning_streak.longest_streak }}</div>
+                                <div class="text-muted small">Longest Streak</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-muted small fw-medium">Last Activity:</p>
+                        <p class="mb-0">{{ learning_streak.last_activity_date|date:"M d, Y" }}</p>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-book-open text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2">No learning streak yet.</p>
+                        <p class="text-muted small">Complete learning sessions to start your streak.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Teaching Streak -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-warning rounded-circle p-3 me-3" style="width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-chalkboard-teacher text-white fa-2x"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">Teaching Streak</h5>
+                            <div class="text-muted small">Days of consecutive teaching</div>
+                        </div>
+                    </div>
+                    {% if teaching_streak %}
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="text-center">
+                                <div class="fw-bold text-warning fs-3">{{ teaching_streak.current_streak }}</div>
+                                <div class="text-muted small">Current Streak</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <div class="fw-bold text-info fs-3">{{ teaching_streak.longest_streak }}</div>
+                                <div class="text-muted small">Longest Streak</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-muted small fw-medium">Last Activity:</p>
+                        <p class="mb-0">{{ teaching_streak.last_activity_date|date:"M d, Y" }}</p>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chalkboard-teacher text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2">No teaching streak yet.</p>
+                        <p class="text-muted small">Complete teaching sessions to start your streak.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">How Streaks Work</h5>
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-fire text-danger me-2"></i>
+                                <div>
+                                    <div class="fw-medium">Complete Sessions</div>
+                                    <div class="text-muted small">Complete at least one learning or teaching session per day to maintain your streak.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-calendar-day text-primary me-2"></i>
+                                <div>
+                                    <div class="fw-medium">Consecutive Days</div>
+                                    <div class="text-muted small">Your streak counts consecutive calendar days. Missing a day resets your streak to zero.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-award text-warning me-2"></i>
+                                <div>
+                                    <div class="fw-medium">Earn Badges</div>
+                                    <div class="text-muted small">Reach 7-day streaks to earn the Consistent Learner badge.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

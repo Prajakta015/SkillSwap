@@ -1,0 +1,84 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ badge.name }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'gamification:badge_list' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="fas fa-arrow-left me-1"></i> Back to Badges
+            </a>
+            <h2 class="fw-bold">{{ badge.name }}</h2>
+            <div class="d-flex align-items-center mb-3">
+                <span class="badge bg-{{ badge.color }}">{{ badge.get_tier_display }}</span>
+                <span class="badge bg-secondary ms-2">{{ badge.get_category_display }}</span>
+            </div>
+            <p class="text-muted">{{ badge.criteria }}</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    {% if is_earned %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <div>
+                            <div class="fw-bold">You've earned this badge!</div>
+                            <div class="text-muted small">Earned on {{ user_badge.earned_at|date:"M d, Y h:i A" }}</div>
+                            {% if user_badge.reason %}
+                            <div class="text-muted small mt-1">{{ user_badge.reason }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-clock me-2"></i>
+                        <div>
+                            <div class="fw-bold">Not earned yet</div>
+                            <div class="text-muted small">Complete the criteria to earn this badge.</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0">Other Students Who Earned This Badge</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if other_earners %}
+                    <div class="list-group list-group-flush">
+                        {% for earner in other_earners %}
+                        <div class="list-group-item border-0 d-flex justify-content-between align-items-center p-3">
+                            <div class="d-flex align-items-center">
+                                {% if earner.user.avatar %}
+                                <img src="{{ earner.user.avatar.url }}" alt="Profile" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user text-muted" style="font-size: 1rem;"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-medium">{{ earner.user.full_name|default:earner.user.email }}</div>
+                                    <div class="text-muted small">{{ earner.user.college }}</div>
+                                </div>
+                            </div>
+                            <div class="text-muted small">{{ earner.earned_at|date:"M d, Y" }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <p class="text-muted">No one has earned this badge yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

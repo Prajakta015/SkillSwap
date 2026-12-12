@@ -1,0 +1,93 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Session Conflicts{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Session Conflicts</h2>
+            <p class="text-muted">Review and resolve session scheduling conflicts.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Session</th>
+                                <th>Conflict Type</th>
+                                <th>Description</th>
+                                <th>Created</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for conflict in conflicts %}
+                            <tr>
+                                <td>{{ conflict.student.full_name|default:conflict.student.email }}</td>
+                                <td>{{ conflict.session.exchange.listing.title }}</td>
+                                <td>
+                                    <span class="badge bg-{% if conflict.conflict_type == 'overlap' %}danger{% elif conflict.conflict_type == 'blocked_date' %}warning{% else %}info{% endif %}">
+                                        {{ conflict.get_conflict_type_display }}
+                                    </span>
+                                </td>
+                                <td>{{ conflict.conflicting_event }}</td>
+                                <td class="text-muted small">{{ conflict.created_at|date:"M d, Y h:i A" }}</td>
+                                <td>
+                                    {% if conflict.resolved %}
+                                    <span class="badge bg-success">Resolved</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">Open</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not conflict.resolved %}
+                                    <button class="btn btn-outline-success btn-sm" onclick="resolveConflict({{ conflict.id }})">
+                                        Mark Resolved
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if not conflicts %}
+    <div class="text-center py-6">
+        <i class="fas fa-shield-check text-muted" style="font-size: 3rem;"></i>
+        <h3 class="mt-3">No conflicts</h3>
+        <p class="text-muted">No unresolved scheduling conflicts.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+    function resolveConflict(conflictId) {
+        if (confirm('Mark this conflict as resolved?')) {
+            fetch('/calendar/admin/conflicts/' + conflictId + '/resolve/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}

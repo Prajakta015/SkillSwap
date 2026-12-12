@@ -1,0 +1,23 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Remove from Shortlist{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 text-center p-4">
+            <div class="mb-4">
+                <i class="fas fa-star text-warning" style="font-size: 2.5rem;"></i>
+            </div>
+            <h3 class="fw-bold mb-2">Remove from Shortlist</h3>
+            <p class="text-muted mb-4">Are you sure you want to remove <strong>{{ student.full_name|default:student.email }}</strong> from your shortlist?</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-w-full mb-2">Yes, Remove</button>
+                <a href="{% url 'companies:company_dashboard' %}" class="btn btn-outline-secondary btn-w-full">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

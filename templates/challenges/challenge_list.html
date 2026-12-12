@@ -1,0 +1,91 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Challenges & Bug Bounty{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Challenges &amp; Bug Bounty</h2>
+            <p class="text-muted">Complete challenges to earn platform credits.</p>
+            {% if user.is_authenticated %}
+                {% if user.role == 'admin' or user.role == 'company' %}
+                    <a href="{% url 'challenges:create_challenge' %}" class="btn btn-primary float-end">
+                        <i class="fas fa-plus me-1"></i> Create Challenge
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-4 p-3 border-0 bg-white shadow-sm">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label fw-medium small">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    {% for val, label in status_choices %}
+                        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary btn-w-full">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    {% if page_obj.object_list %}
+    <div class="row g-4">
+        {% for challenge in page_obj %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-{% if challenge.is_active %}success{% else %}secondary{% endif %}">
+                            {% if challenge.is_active %}Active{% else %}{{ challenge.get_status_display }}{% endif %}
+                        </span>
+                        <span class="badge bg-primary">{{ challenge.reward_credits }} credits</span>
+                    </div>
+                    <h5 class="card-title fw-bold">{{ challenge.title }}</h5>
+                    <p class="card-text text-muted small flex-grow-1">{{ challenge.description|truncatewords:15 }}</p>
+                    <div class="mt-auto pt-3">
+                        <p class="text-muted small mb-1">{{ challenge.start_date|date:"M d" }} — {{ challenge.end_date|date:"M d, Y" }}</p>
+                        {% if user.is_authenticated and user.role == 'student' %}
+                            {% if challenge.is_active %}
+                                <a href="{% url 'challenges:challenge_detail' challenge.id %}" class="btn btn-outline-primary btn-w-full mt-2">View Details</a>
+                            {% else %}
+                                <a href="#" class="btn btn-outline-secondary btn-w-full mt-2" disabled>Ended</a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'challenges:challenge_detail' challenge.id %}" class="btn btn-outline-primary btn-w-full mt-2">View Details</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <nav>
+        <ul class="pagination justify-content-center mt-4">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1{% if status_filter %}&status={{ status_filter }}{% endif %}">First</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Last</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <div class="empty-state py-6">
+        <i class="fas fa-trophy"></i>
+        <h3 class="mt-3">No challenges found</h3>
+        <p class="text-muted">Check back later for new challenges.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

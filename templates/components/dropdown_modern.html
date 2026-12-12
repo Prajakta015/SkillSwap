@@ -1,0 +1,77 @@
+{% comment %}
+Modern dropdown menu - LinkedIn style
+Usage:
+  {% include 'components/dropdown_modern.html' with id='userDropdown' items=menu_items trigger='hover' %}
+  
+menu_items format:
+  [
+    {'label': 'Profile', 'icon': 'user', 'url': '/profile/', 'active': True},
+    {'label': 'Settings', 'icon': 'cog', 'url': '/settings/'},
+    {'divider': True},
+    {'label': 'Sign out', 'icon': 'sign-out-alt', 'url': '/logout/', 'danger': True}
+  ]
+{% endcomment %}
+
+{% load static %}
+
+{% with dropdown_id=id|default:'dropdown' dropdown_trigger=trigger|default:'click' dropdown_items=items|default:[] dropdown_align=align|default:'end' dropdown_width=width|default:'220px' %}
+
+<div class="dropdown">
+  <button class="btn btn-outline-secondary btn-sm dropdown-toggle" 
+          type="button" 
+          id="{{ dropdown_id }}" 
+          data-bs-toggle="dropdown" 
+          aria-expanded="false"
+          aria-haspopup="true">
+    <i class="fas fa-ellipsis-h"></i>
+  </button>
+  
+  <ul class="dropdown-menu dropdown-menu-modern dropdown-menu-{{ dropdown_align }}" 
+      aria-labelledby="{{ dropdown_id }}"
+      style="min-width: {{ dropdown_width }};">
+    {% for item in dropdown_items %}
+      {% if item.divider %}
+        <hr class="dropdown-divider-modern">
+      {% else %}
+        <li>
+          <a class="dropdown-item dropdown-item-modern {% if item.danger %}danger{% endif %} {% if item.active %}active{% endif %}" 
+             href="{{ item.url|default:'#' }}" 
+             {% if item.target %}target="{{ item.target }}"{% endif %}
+             {% if item.onclick %}onclick="{{ item.onclick }}"{% endif %}>
+            {% if item.icon %}
+              <i class="fas fa-{{ item.icon }}"></i>
+            {% endif %}
+            <span>{{ item.label }}</span>
+            {% if item.badge %}
+              <span class="badge badge-soft-{{ item.badge_color|default:'primary' }} ms-auto">{{ item.badge }}</span>
+            {% endif %}
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</div>
+
+{% if trigger == 'hover' %}
+<script>
+  (function() {
+    const dropdown = document.querySelector('#{{ dropdown_id }}').closest('.dropdown');
+    if (!dropdown) return;
+    
+    const menu = dropdown.querySelector('.dropdown-menu');
+    let timeout;
+    
+    dropdown.addEventListener('mouseenter', () => {
+      clearTimeout(timeout);
+      menu.classList.add('show');
+    });
+    
+    dropdown.addEventListener('mouseleave', () => {
+      timeout = setTimeout(() => {
+        menu.classList.remove('show');
+      }, 150);
+    });
+  })();
+</script>
+{% endif %}
+{% endwith %}

@@ -1,0 +1,90 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Project #{{ project.id }}{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'portfolios:admin_projects' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> Back to Projects
+            </a>
+            <h2 class="fw-bold d-inline-block ms-3">{{ project.title }}</h2>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="text-muted small fw-medium mb-1">Student</p>
+                            <p class="mb-0">{{ project.student.full_name|default:project.student.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted small fw-medium mb-1">Category</p>
+                            <p class="mb-0">{{ project.category.name|default:'Other' }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <p class="text-muted small fw-medium mb-1">Visibility</p>
+                            <p class="mb-0">{{ project.get_visibility_display }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="text-muted small fw-medium mb-1">Featured</p>
+                            <p class="mb-0">{% if project.is_featured %}Yes{% else %}No{% endif %}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="text-muted small fw-medium mb-1">Created</p>
+                            <p class="mb-0">{{ project.created_at|date:"M d, Y h:i A" }}</p>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted small fw-medium mb-1">Description</p>
+                        <p class="mb-0">{{ project.description }}</p>
+                    </div>
+                    {% if project.personal_contribution %}
+                    <div class="mb-3">
+                        <p class="text-muted small fw-medium mb-1">Personal Contribution</p>
+                        <p class="mb-0">{{ project.personal_contribution }}</p>
+                    </div>
+                    {% endif %}
+                    {% if project.technologies_used %}
+                    <div class="mb-3">
+                        <p class="text-muted small fw-medium mb-1">Technologies</p>
+                        <p class="mb-0">{{ project.technologies_used }}</p>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <p class="text-muted small fw-medium mb-1">Links</p>
+                        {% if project.github_link %}
+                        <p class="mb-1"><a href="{{ project.github_link }}" target="_blank" class="text-primary">{{ project.github_link }}</a></p>
+                        {% endif %}
+                        {% if project.live_demo_link %}
+                        <p class="mb-0"><a href="{{ project.live_demo_link }}" target="_blank" class="text-primary">{{ project.live_demo_link }}</a></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Project Actions</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'portfolios:project_detail' project.student.email project.slug %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-external-link-alt me-1"></i> View Public Page
+                        </a>
+                        <a href="{% url 'exchanges:student_profile' project.student.id %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-user me-1"></i> View Student Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-5">
+                <div class="d-flex align-items-center mb-5">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" alt="Profile" class="profile-avatar-md me-4">
+                    {% else %}
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-4 profile-avatar-md">
+                            <i class="fas fa-user text-muted" style="font-size: 2.5rem;"></i>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h3 class="fw-bold mb-1">{{ user.full_name or user.email }}</h3>
+                        <p class="text-muted mb-0">{{ user.college or 'College not set' }} • {{ user.course or 'Course not set' }}</p>
+                        {% if user.role == 'student' %}
+                            <span class="badge bg-primary mt-2">Student</span>
+                        {% elif user.role == 'company' %}
+                            <span class="badge bg-info text-dark mt-2">Company</span>
+                        {% elif user.is_staff %}
+                            <span class="badge bg-dark mt-2">Admin</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Full Name</label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}
+                                    <div class="text-danger small mt-1">{{ form.full_name.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Email</label>
+                                <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                                <div class="form-text">Email cannot be changed from this page.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">College</label>
+                                {{ form.college }}
+                                {% if form.college.errors %}
+                                    <div class="text-danger small mt-1">{{ form.college.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Course</label>
+                                {{ form.course }}
+                                {% if form.course.errors %}
+                                    <div class="text-danger small mt-1">{{ form.course.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Year</label>
+                                {{ form.year }}
+                                {% if form.year.errors %}
+                                    <div class="text-danger small mt-1">{{ form.year.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Phone</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                    <div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Bio</label>
+                                {{ form.bio }}
+                                {% if form.bio.errors %}
+                                    <div class="text-danger small mt-1">{{ form.bio.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Profile Picture</label>
+                                {{ form.avatar }}
+                                {% if form.avatar.errors %}
+                                    <div class="text-danger small mt-1">{{ form.avatar.errors|striptags }}</div>
+                                {% endif %}
+                                <div class="form-text">Upload a profile picture (JPG, PNG, WEBP, max 5 MB).</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary px-5 fw-medium">Save Changes</button>
+                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary px-5 fw-medium">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

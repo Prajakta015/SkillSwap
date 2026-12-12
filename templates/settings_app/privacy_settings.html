@@ -1,0 +1,91 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Privacy Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="fas fa-shield-alt text-primary me-2"></i>
+                    <h4 class="fw-bold mb-0">Privacy & Visibility</h4>
+                </div>
+                <p class="text-muted mb-4">Control who can see your profile and contact you.</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-4">
+                        <h6 class="fw-bold mb-3">Profile Visibility</h6>
+                        <label class="form-label fw-medium d-block">Who can view your profile?</label>
+                        {{ form.profile_visible_to }}
+                        {% if form.profile_visible_to.errors %}
+                            <div class="text-danger small">{{ form.profile_visible_to.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <h6 class="fw-bold mb-3">Show on Profile</h6>
+                        <div class="form-check mb-2">
+                            {{ form.show_email }}
+                            <label class="form-check-label" for="{{ form.show_email.id_for_label }}">
+                                Email Address
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.show_college }}
+                            <label class="form-check-label" for="{{ form.show_college.id_for_label }}">
+                                College
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.show_course }}
+                            <label class="form-check-label" for="{{ form.show_course.id_for_label }}">
+                                Course
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.show_year }}
+                            <label class="form-check-label" for="{{ form.show_year.id_for_label }}">
+                                Year
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.show_credits }}
+                            <label class="form-check-label" for="{{ form.show_credits.id_for_label }}">
+                                Credit Balance
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <h6 class="fw-bold mb-3">Contact & Discovery</h6>
+                        <div class="form-check mb-2">
+                            {{ form.allow_search }}
+                            <label class="form-check-label" for="{{ form.allow_search.id_for_label }}">
+                                Allow others to find me via search
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.allow_messages }}
+                            <label class="form-check-label" for="{{ form.allow_messages.id_for_label }}">
+                                Allow others to send me messages
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            {{ form.allow_connection_requests }}
+                            <label class="form-check-label" for="{{ form.allow_connection_requests.id_for_label }}">
+                                Allow others to send connection requests
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Save Privacy Settings</button>
+                    <a href="{% url 'settings_app:settings_index' %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

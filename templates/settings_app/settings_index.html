@@ -1,0 +1,106 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Account Settings{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Account Settings</h2>
+            <p class="text-muted">Manage your SkillSwap account preferences.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Card -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="Profile" class="profile-avatar-sm me-3">
+                        {% else %}
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3 profile-avatar-sm">
+                                <i class="fas fa-user text-muted"></i>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ user.full_name or user.email }}</h5>
+                            <p class="text-muted small mb-0">{{ user.email }}</p>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'settings_app:profile_settings' %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-user-edit me-2"></i>Edit Profile
+                        </a>
+                        <a href="{% url 'settings_app:notification_settings' %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-bell me-2"></i>Notifications
+                        </a>
+                        <a href="{% url 'settings_app:privacy_settings' %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-shield-alt me-2"></i>Privacy
+                        </a>
+                        <a href="{% url 'settings_app:email_change' %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-envelope me-2"></i>Change Email
+                        </a>
+                        <a href="{% url 'settings_app:password_change' %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-key me-2"></i>Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Status -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Account Status</h5>
+                    <div class="mb-3">
+                        <p class="text-muted small fw-medium">Email Status</p>
+                        {% if user.is_email_verified %}
+                            <span class="badge bg-success">Verified</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Unverified</span>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted small fw-medium">Credits Balance</p>
+                        <p class="fw-bold">{{ user.credits_balance }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted small fw-medium">Connected Accounts</p>
+                        {% if connected_accounts %}
+                            <span class="badge bg-info text-dark">{{ connected_accounts.count }}</span>
+                        {% else %}
+                            <span class="text-muted">None</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'settings_app:connected_accounts' %}" class="btn btn-outline-secondary btn-w-full mt-3">
+                        Manage Connected Accounts
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data & Safety -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Data & Safety</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'settings_app:data_export' %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-download me-2"></i>Download My Data
+                        </a>
+                        <a href="{% url 'helpcentre:ticket_create' %}" class="btn btn-outline-primary btn-w-full">
+                            <i class="fas fa-ticket-alt me-2"></i>Contact Support
+                        </a>
+                        <a href="{% url 'settings_app:account_deletion' %}" class="btn btn-outline-danger btn-w-full">
+                            <i class="fas fa-trash me-2"></i>Delete Account
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

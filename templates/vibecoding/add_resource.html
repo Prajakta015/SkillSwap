@@ -1,0 +1,64 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Add Resource - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="badge bg-primary fs-6 me-2">{{ project.title }}</span>
+                    <h4 class="fw-bold mb-0">Add Resource</h4>
+                </div>
+                <p class="text-muted mb-4">Share AI prompts, tutorials, tools, or articles for this project.</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Resource Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium d-block">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">Resource Type</label>
+                                {{ form.resource_type }}
+                                {% if form.resource_type.errors %}
+                                    <div class="text-danger small">{{ form.resource_type.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label fw-medium d-block">URL</label>
+                                {{ form.url }}
+                                <div class="form-text">Link to the AI prompt, tutorial, tool, or article.</div>
+                                {% if form.url.errors %}
+                                    <div class="text-danger small">{{ form.url.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 fw-medium">Add Resource</button>
+                    <a href="{% url 'vibecoding:project_detail' project.slug %}" class="btn btn-outline-secondary px-4 fw-medium ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

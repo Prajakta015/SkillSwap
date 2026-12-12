@@ -1,0 +1,67 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Permanent Deletion Queue{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">Permanent Deletion Queue</h2>
+            <p class="text-muted">Accounts pending permanent deletion after grace period.</p>
+        </div>
+    </div>
+
+    {% if deletions %}
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Scheduled Deletion</th>
+                        <th>Days Remaining</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in deletions %}
+                    <tr>
+                        <td>{{ d.user_email }}</td>
+                        <td>{{ d.user_role }}</td>
+                        <td class="text-muted small">{{ d.scheduled_deletion_date|date:"M d, Y h:i A" }}</td>
+                        <td>
+                            {% if d.is_in_grace_period %}
+                                <span class="badge bg-warning text-dark">{{ d.days_remaining }} days</span>
+                            {% else %}
+                                <span class="badge bg-danger">Overdue</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not d.is_in_grace_period %}
+                            <form method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="deletion_id" value="{{ d.id }}">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Permanently delete and anonymize this account?')">
+                                    Permanently Delete
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted small">In grace period</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state py-6">
+        <i class="fas fa-trash"></i>
+        <h3 class="mt-3">No Pending Deletions</h3>
+        <p class="text-muted">No accounts are scheduled for permanent deletion.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
