@@ -24,7 +24,7 @@ class ShortlistForm(forms.ModelForm):
         model = Shortlist
         fields = ('student', 'notes')
         widgets = {
-            'student': forms.Select(attrs={'class': 'form-select'}),
+            'student': forms.HiddenInput(),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
 

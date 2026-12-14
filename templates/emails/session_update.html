@@ -1,0 +1,32 @@
+{% extends 'emails/base_email.html' %}
+{% block content %}
+<h2>{{ subject|default:"Session Update" }}</h2>
+
+<p>Hi {{ user.full_name }},</p>
+
+<p>{{ message }}</p>
+
+{% if session %}
+<div style="background: #f0f4fa; border: 1px solid #dbe4f0; border-radius: 12px; padding: 20px; margin: 24px 0;">
+    <h3 style="margin: 0 0 12px; font-size: 16px; color: #111827;">{{ session.exchange.listing.title }}</h3>
+    <p style="margin: 4px 0; color: #4b5563;"><strong>With:</strong> {% if user == session.exchange.teacher %}{{ session.exchange.learner.full_name }}{% else %}{{ session.exchange.teacher.full_name }}{% endif %}</p>
+    <p style="margin: 4px 0; color: #4b5563;"><strong>Date:</strong> {{ session.scheduled_at|date:"l, F d, Y" }}</p>
+    <p style="margin: 4px 0; color: #4b5563;"><strong>Time:</strong> {{ session.scheduled_at|date:"g:i A" }}</p>
+    <p style="margin: 4px 0; color: #4b5563;"><strong>Duration:</strong> {{ session.duration_minutes }} minutes</p>
+    {% if session.google_meet_link %}
+    <p style="margin: 4px 0; color: #4b5563;"><strong>Meet Link:</strong> <a href="{{ session.google_meet_link }}">{{ session.google_meet_link }}</a></p>
+    {% endif %}
+    <p style="margin: 4px 0; color: #4b5563;"><strong>Status:</strong> <span style="text-transform: capitalize;">{{ session.get_status_display }}</span></p>
+</div>
+{% endif %}
+
+{% if action_url %}
+<p style="text-align: center; margin-top: 24px;">
+    <a href="{{ action_url }}" class="btn btn-primary">{{ action_text|default:"View Session" }}</a>
+</p>
+{% endif %}
+
+<p style="font-size: 14px; color: #6b7280;">You can also manage your sessions from your <a href="{{ dashboard_url }}">dashboard</a>.</p>
+
+<p>— The SkillSwap Team</p>
+{% endblock %}

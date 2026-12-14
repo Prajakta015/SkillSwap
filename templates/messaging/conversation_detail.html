@@ -58,8 +58,8 @@
                 <div class="card-body">
                     <h6 class="fw-bold mb-3">Conversation Info</h6>
                     <p class="text-muted small mb-2"><strong>With:</strong> {{ partner.full_name|default:partner.email }}</p>
-                    <p class="text-muted small mb-2"><strong>College:</strong> {{ partner.college or '—' }}</p>
-                    <p class="text-muted small mb-2"><strong>Course:</strong> {{ partner.course or '—' }}</p>
+                    <p class="text-muted small mb-2"><strong>College:</strong> {{ partner.college|default:'—' }}</p>
+                    <p class="text-muted small mb-2"><strong>Course:</strong> {{ partner.course|default:'—' }}</p>
                     <p class="text-muted small mb-3"><strong>Messages:</strong> {{ page_obj.paginator.count }}</p>
                     <a href="{% url 'exchanges:student_profile' partner.id %}" class="btn btn-outline-primary btn-w-full">View Profile</a>
                 </div>
@@ -67,6 +67,8 @@
         </div>
     </div>
 </div>
+
+{% endblock %}
 
 {% block extra_js %}
 <script>

@@ -79,7 +79,7 @@ def company_students(request):
     shortlisted_ids = Shortlist.objects.filter(
         company__user=request.user
     ).values_list('student_id', flat=True)
-    students = students.exclude(id__in=shortlisted_ids)
+    students = students.exclude(id__in=shortlisted_ids).order_by('-date_joined')
 
     paginator = Paginator(students, 12)
     page_number = request.GET.get('page')

@@ -117,10 +117,10 @@ def respond_to_request(request, pk, action):
         return redirect('exchanges:my_requests')
 
     if action == 'accept':
-        if request.user.credits_balance < exchange.credits:
-            messages.error(request, 'You do not have enough credits to accept this request.')
-            return redirect('exchanges:my_requests')
-
+        # The learner already had credits deducted when requesting.
+        # The teacher gets the credits when the session is completed.
+        # No credit check needed for the teacher to accept.
+        
         with transaction.atomic():
             # Re-fetch exchange with lock to prevent concurrent modifications
             exchange = ExchangeRequest.objects.select_for_update().get(pk=exchange.pk)
@@ -132,10 +132,6 @@ def respond_to_request(request, pk, action):
             exchange.responded_at = timezone.now()
             exchange.save()
 
-            # Deduct credits from teacher (they will earn them back after session completes)
-            # Actually, the learner already had credits deducted when requesting.
-            # The teacher gets the credits when the session is completed.
-            # For now, we just mark as accepted.
             messages.success(request, f'You accepted the exchange request from {exchange.learner.full_name or exchange.learner.email}.')
     elif action == 'reject':
         # Refund the learner's credits

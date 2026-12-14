@@ -1,0 +1,36 @@
+{% comment %}
+Modern Dropdown Menu Component - LinkedIn style
+Usage:
+  {% include 'components/dropdown.html' with trigger_text="Actions" trigger_class="btn btn-outline-secondary btn-sm" items=dropdown_items %}
+  
+  dropdown_items format:
+  [
+    {'label': 'Edit', 'url': '/edit/', 'icon': 'fas fa-edit', 'class': ''},
+    {'label': 'Delete', 'url': '/delete/', 'icon': 'fas fa-trash', 'class': 'danger'},
+    {'divider': true},
+    {'label': 'View', 'url': '/view/', 'icon': 'fas fa-eye'},
+  ]
+{% endcomment %}
+
+<div class="dropdown">
+  <button class="{{ trigger_class }} dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    {{ trigger_text }}
+    <i class="fas fa-chevron-down ms-1"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-modern dropdown-menu-end" style="min-width: 200px;">
+    {% for item in items %}
+      {% if item.divider %}
+        <li><hr class="dropdown-divider-modern"></li>
+      {% else %}
+        <li>
+          <a class="dropdown-item dropdown-item-modern {% if item.class %}{{ item.class }}{% endif %}" 
+             href="{{ item.url|default:'#' }}"
+             {% if item.target %}target="{{ item.target }}"{% endif %}>
+            {% if item.icon %}<i class="{{ item.icon }}"></i>{% endif %}
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</div>

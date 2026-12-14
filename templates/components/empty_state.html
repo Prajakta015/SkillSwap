@@ -1,0 +1,33 @@
+{% comment %}
+Empty State Component
+Usage:
+  {% include 'components/empty_state.html' with 
+       icon='fas fa-search'
+       title='No Results Found'
+       message='We couldn\'t find any skills matching your search.'
+       action_text='Clear Filters'
+       action_url='/skills/'
+       action_class='btn-primary' %}
+{% endcomment %}
+
+<div class="empty-state">
+  <div class="empty-icon">
+    <i class="{{ icon|default:'fas fa-inbox' }}"></i>
+  </div>
+  <h3>{{ title|default:'Nothing Here' }}</h3>
+  <p class="text-muted">{{ message|default:'No items to display.' }}</p>
+  
+  {% if action_text and action_url %}
+    <a href="{{ action_url }}" class="btn {{ action_class|default:'btn-primary' }} mt-3">
+      {% if action_icon %}<i class="{{ action_icon }} me-2"></i>{% endif %}
+      {{ action_text }}
+    </a>
+  {% endif %}
+  
+  {% if secondary_action_text and secondary_action_url %}
+    <a href="{{ secondary_action_url }}" class="btn btn-outline-secondary mt-3 ms-2">
+      {% if secondary_action_icon %}<i class="{{ secondary_action_icon }} me-2"></i>{% endif %}
+      {{ secondary_action_text }}
+    </a>
+  {% endif %}
+</div>

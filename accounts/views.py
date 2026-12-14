@@ -2,11 +2,15 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.core.mail import send_mail
 from django.conf import settings
 from django.urls import reverse
 from django.db.models import Q, Sum
 from skillswap.ratelimit import is_rate_limited, reset_rate_limit
+from skillswap.email_utils import (
+    send_registration_email,
+    send_otp_email,
+    send_password_reset_email,
+)
 from .models import User, OTPVerification
 from .forms import RegistrationForm, LoginForm, OTPVerifyForm, ProfileForm
 
@@ -46,20 +50,15 @@ def register(request):
             user.is_active = False  # inactive until email verified
             user.save()
 
-            # Create and send OTP
+            # Create and send OTP using template
             otp = OTPVerification.create_for_user(user, purpose=OTPVerification.PURPOSE_REGISTRATION)
-            send_mail(
-                subject='Verify your SkillSwap account',
-                message=f'Your verification code is: {otp.code}\nIt expires in 10 minutes.',
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=False,
-            )
+            verify_url = request.build_absolute_uri(reverse('accounts:verify_otp'))
+            send_registration_email(user, otp, verify_url)
 
             request.session['pending_user_id'] = user.id
             messages.success(
                 request,
-                'Account created successfully. Please check your email (console) for the OTP code to verify your account.'
+                'Account created successfully. Please check your email for the OTP code to verify your account.'
             )
             return redirect('accounts:verify_otp')
     else:
@@ -91,6 +90,9 @@ def verify_otp(request):
         messages.error(request, 'Invalid verification session.')
         return redirect('accounts:register')
 
+    # Determine purpose from session or default to registration
+    otp_purpose = request.session.get('otp_purpose', OTPVerification.PURPOSE_REGISTRATION)
+
     if request.method == 'POST':
         form = OTPVerifyForm(request.POST)
         if form.is_valid():
@@ -99,7 +101,7 @@ def verify_otp(request):
                 otp = OTPVerification.objects.filter(
                     user=user,
                     code=code,
-                    purpose=OTPVerification.PURPOSE_REGISTRATION,
+                    purpose=otp_purpose,
                     is_used=False,
                 ).latest('created_at')
             except OTPVerification.DoesNotExist:
@@ -110,23 +112,50 @@ def verify_otp(request):
                 messages.error(request, 'OTP code has expired. Please request a new one.')
                 return render(request, 'accounts/verify_otp.html', {'form': form})
 
-            # Mark OTP used and activate user
+            # Mark OTP used
             otp.is_used = True
             otp.save()
-            user.is_email_verified = True
-            user.is_active = True
-            user.save()
 
-            # Log the user in
-            auth_login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-            messages.success(request, 'Email verified successfully! Welcome to SkillSwap.')
-            del request.session['pending_user_id']
-            reset_rate_limit(f'otp:{ip}')
-            return redirect('accounts:dashboard')
+            if otp_purpose == OTPVerification.PURPOSE_REGISTRATION:
+                # Activate user
+                user.is_email_verified = True
+                user.is_active = True
+                user.save()
+
+                # Log the user in
+                auth_login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                messages.success(request, 'Email verified successfully! Welcome to SkillSwap.')
+                del request.session['pending_user_id']
+                reset_rate_limit(f'otp:{ip}')
+                return redirect('accounts:dashboard')
+
+            elif otp_purpose == OTPVerification.PURPOSE_LOGIN:
+                # Log the user in
+                auth_login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                messages.success(request, f'Welcome back, {user.full_name or user.email}!')
+                del request.session['pending_user_id']
+                reset_rate_limit(f'otp:{ip}')
+                next_url = request.GET.get('next', 'accounts:dashboard')
+                return redirect(next_url)
+
+            elif otp_purpose == OTPVerification.PURPOSE_PASSWORD_RESET:
+                # Redirect to password reset confirmation
+                request.session['reset_user_id'] = user.id
+                request.session['otp_purpose'] = OTPVerification.PURPOSE_PASSWORD_RESET
+                messages.success(request, 'Code verified. Please enter your new password.')
+                return redirect('accounts:password_reset_confirm')
+
     else:
         form = OTPVerifyForm()
 
-    return render(request, 'accounts/verify_otp.html', {'form': form})
+    # Add purpose to context for template
+    purpose_labels = {
+        OTPVerification.PURPOSE_REGISTRATION: 'registration',
+        OTPVerification.PURPOSE_LOGIN: 'login',
+        OTPVerification.PURPOSE_PASSWORD_RESET: 'password reset',
+    }
+    context = {'form': form, 'purpose': purpose_labels.get(otp_purpose, 'verification')}
+    return render(request, 'accounts/verify_otp.html', context)
 
 
 def resend_otp(request):
@@ -149,13 +178,8 @@ def resend_otp(request):
         return redirect('accounts:register')
 
     otp = OTPVerification.create_for_user(user, purpose=OTPVerification.PURPOSE_REGISTRATION)
-    send_mail(
-        subject='Your SkillSwap verification code',
-        message=f'Your new verification code is: {otp.code}\nIt expires in 10 minutes.',
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
+    verify_url = request.build_absolute_uri(reverse('accounts:verify_otp'))
+    send_otp_email(user, otp, 'registration', verify_url)
     messages.success(request, 'A new OTP has been sent to your email.')
     return redirect('accounts:verify_otp')
 
@@ -180,14 +204,10 @@ def login_view(request):
             if not user.is_email_verified:
                 # Send OTP for login verification
                 otp = OTPVerification.create_for_user(user, purpose=OTPVerification.PURPOSE_LOGIN)
-                send_mail(
-                    subject='Your SkillSwap login code',
-                    message=f'Your login code is: {otp.code}\nIt expires in 10 minutes.',
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[user.email],
-                    fail_silently=False,
-                )
+                verify_url = request.build_absolute_uri(reverse('accounts:verify_otp'))
+                send_otp_email(user, otp, 'login', verify_url)
                 request.session['pending_user_id'] = user.id
+                request.session['otp_purpose'] = OTPVerification.PURPOSE_LOGIN
                 messages.info(request, 'Please verify your identity with the OTP sent to your email.')
                 return redirect('accounts:verify_otp')
             auth_login(request, user)
@@ -228,6 +248,31 @@ def dashboard(request):
         ).count()
         context['recent_notifications'] = request.user.notifications.filter(is_read=False)[:5]
         context['recent_transactions'] = request.user.credit_transactions.all()[:5]
+        
+        # Profile completion data for progress steps
+        profile = request.user
+        steps = [
+            {'label': 'Profile', 'completed': bool(profile.full_name and profile.college and profile.course and profile.bio and profile.avatar), 'url': '/accounts/profile/'},
+            {'label': 'Skills', 'completed': profile.skill_listings.filter(is_active=True).exists(), 'url': '/skills/create/'},
+            {'label': 'Verification', 'completed': profile.skill_verifications.filter(status='verified').exists(), 'url': '/skills/verify/'},
+            {'label': 'Connect', 'completed': profile.connections_sent.filter(status='accepted').exists() or profile.connections_received.filter(status='accepted').exists(), 'url': '/messaging/connections/'},
+        ]
+        completed_steps = sum(1 for s in steps if s['completed'])
+        context['profile_steps'] = steps
+        context['profile_completion_step'] = completed_steps + 1 if completed_steps < 4 else 4
+        context['profile_completion_percent'] = int((completed_steps / 4) * 100)
+        
+        # Credits earned this month
+        from django.utils import timezone
+        from datetime import timedelta
+        from django.db.models import Sum
+        month_start = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        credits_earned = CreditTransaction.objects.filter(
+            student=request.user,
+            type='earned',
+            created_at__gte=month_start
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        context['credits_earned_this_month'] = credits_earned
 
     return render(request, 'accounts/dashboard.html', context)
 
@@ -284,7 +329,7 @@ def password_reset_request(request):
     if request.method == 'POST':
         email = request.POST.get('email', '').strip().lower()
         try:
-            user = User.objects.get(email=email, is_active=True)
+            user = User.objects.get(email__iexact=email, is_active=True)
         except User.DoesNotExist:
             # Don't reveal whether the email exists
             messages.info(
@@ -295,14 +340,10 @@ def password_reset_request(request):
 
         # Create OTP for password reset
         otp = OTPVerification.create_for_user(user, purpose=OTPVerification.PURPOSE_PASSWORD_RESET)
-        send_mail(
-            subject='Your SkillSwap password reset code',
-            message=f'Your password reset code is: {otp.code}\nIt expires in 10 minutes.',
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=False,
-        )
+        reset_url = request.build_absolute_uri(reverse('accounts:password_reset_confirm'))
+        send_password_reset_email(user, otp, reset_url)
         request.session['reset_user_id'] = user.id
+        request.session['otp_purpose'] = OTPVerification.PURPOSE_PASSWORD_RESET
         messages.info(request, 'A password reset code has been sent to your email.')
         return redirect('accounts:password_reset_confirm')
 
@@ -393,6 +434,7 @@ def password_reset_confirm(request):
 
 @login_required
 def profile(request):
+    """Edit own profile."""
     if request.method == 'POST':
         form = ProfileForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
@@ -402,4 +444,54 @@ def profile(request):
     else:
         form = ProfileForm(instance=request.user)
 
-    return render(request, 'accounts/profile.html', {'form': form})
+    return render(request, 'accounts/profile.html', {'form': form, 'is_own_profile': True})
+
+
+@login_required
+def student_profile(request, student_id):
+    """View another student's public profile."""
+    from django.contrib.auth import get_user_model
+    from skills.models import SkillListing
+    from portfolios.models import Project
+    from exchanges.models import Review
+    from skills.models import SkillVerification
+    from django.db.models import Avg
+    
+    User = get_user_model()
+    profile_student = get_object_or_404(User, pk=student_id, role='student')
+    
+    # Get listings
+    listings = profile_student.skill_listings.filter(is_active=True).select_related('skill')
+    listings_count = listings.count()
+    
+    # Get reviews
+    reviews = profile_student.reviews_received.all().select_related('reviewer', 'session').order_by('-created_at')
+    reviews_count = reviews.count()
+    
+    # Get projects
+    projects = profile_student.projects.all().select_related('category')
+    projects_count = projects.count()
+    
+    # Filter projects visible to current user
+    visible_projects = [p for p in projects if p.can_view(request.user)]
+    
+    # Get skill verifications
+    verifications = profile_student.skill_verifications.filter(status='verified').select_related('skill')
+    
+    # Get average rating
+    avg_rating = reviews.aggregate(Avg('rating'))['rating__avg']
+    
+    context = {
+        'profile_student': profile_student,
+        'is_own_profile': request.user == profile_student,
+        'listings': listings,
+        'listings_count': listings_count,
+        'reviews': reviews,
+        'reviews_count': reviews_count,
+        'avg_rating': avg_rating,
+        'projects': visible_projects,
+        'projects_count': projects_count,
+        'verifications': verifications,
+    }
+    
+    return render(request, 'accounts/profile.html', context)

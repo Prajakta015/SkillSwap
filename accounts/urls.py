@@ -12,6 +12,7 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('profile/', views.profile, name='profile'),
+    path('profile/<int:student_id>/', views.student_profile, name='student_profile'),
     path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('password-reset-request/', views.password_reset_request, name='password_reset_request'),
     path('password-reset-confirm/', views.password_reset_confirm, name='password_reset_confirm'),

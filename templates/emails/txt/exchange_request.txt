@@ -1,0 +1,19 @@
+New Exchange Request!
+
+Hi {{ teacher.full_name }},
+
+{{ learner.full_name }} wants to learn {{ listing.skill.name }} from you!
+
+Listing: {{ listing.title }}
+Category: {{ listing.get_type_display }}
+Level: {{ listing.get_experience_level_display }}
+Credits offered: {{ listing.credits_per_hour }} credits/hour
+Message: {{ request.message|default:"No message provided" }}
+
+Review this request and decide whether to accept or decline.
+
+View request: {{ request_url }}
+
+You can also manage this request from your dashboard: {{ dashboard_url }}
+
+— The SkillSwap Team

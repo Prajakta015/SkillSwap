@@ -1,41 +1,124 @@
 {% comment %}
-Avatar component - LinkedIn/Internshala style
+Avatar Component - LinkedIn style
 Usage:
-  {% include 'components/avatar.html' with user=user size='md' ring=False %}
-  {% include 'components/avatar.html' with src=url alt=name size='lg' %}
-  {% include 'components/avatar.html' with initials='JS' size='xl' ring=True %}
+  {% include 'components/avatar.html' with 
+       src=user.avatar.url 
+       alt=user.full_name 
+       size='md' 
+       name=user.full_name 
+       status='online' %}
+       
+Sizes: xs(24), sm(32), md(48), lg(64), xl(96)
+Status: online, busy, away, offline
 {% endcomment %}
 
 {% load static %}
 
-{% comment %} Default values {% endcomment %}
-{% with avatar_size=size|default:'md' avatar_ring=ring|default:False avatar_initial=initials|default:'' avatar_src=src|default:'' avatar_alt=alt|default:'' %}
-  {% comment %} Size mapping {% endcomment %}
-  {% if avatar_size == 'sm' %}{% set size_class = 'avatar-sm' %}{% set font_size = 'font-size-xs' %}
-  {% elif avatar_size == 'md' %}{% set size_class = 'avatar-md' %}{% set font_size = 'font-size-sm' %}
-  {% elif avatar_size == 'lg' %}{% set size_class = 'avatar-lg' %}{% set font_size = 'font-size-base' %}
-  {% elif avatar_size == 'xl' %}{% set size_class = 'avatar-xl' %}{% set font_size = 'font-size-xl' %}
-  {% else %}{% set size_class = 'avatar-md' %}{% set font_size = 'font-size-sm' %}{% endif %}
-
-  {% if avatar_src %}
-    <img src="{{ avatar_src }}" alt="{{ avatar_alt }}" class="avatar {{ size_class }}" loading="lazy">
+<div class="avatar avatar-{{ size|default:'md' }} avatar-ring-{% if status %}{{ status }}{% endif %}" 
+     {% if tooltip %}title="{{ tooltip }}"{% endif %}>
+  {% if src %}
+    <img src="{{ src }}" alt="{{ alt|default:'Avatar' }}" loading="lazy">
   {% else %}
-    <div class="avatar {{ size_class }} {{ font_size }}" aria-label="{{ avatar_alt|default:avatar_initial }}">
-      {{ avatar_initial|default:"?" }}
-    </div>
+    <span class="avatar-initials">{{ name|first|upper }}</span>
   {% endif %}
+  {% if status %}
+    <span class="avatar-status status-{{ status }}" aria-label="{{ status }}"></span>
+  {% endif %}
+</div>
 
-  {% if avatar_ring %}
-  <style>
-    .avatar-ring::after {
-      content: '';
-      position: absolute;
-      inset: -2px;
-      border-radius: 50%;
-      border: 2px solid var(--color-primary);
-      animation: pulse-ring 2s infinite;
-    }
-    @keyframes pulse-ring { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-  </style>
-  {% endif %}
-{% endwith %}
+<style>
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    font-weight: 600;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+  }
+  
+  .avatar-xs { width: 24px; height: 24px; font-size: 10px; }
+  .avatar-sm { width: 32px; height: 32px; font-size: var(--font-size-xs); }
+  .avatar-md { width: 48px; height: 48px; font-size: var(--font-size-sm); }
+  .avatar-lg { width: 64px; height: 64px; font-size: var(--font-size-base); }
+  .avatar-xl { width: 96px; height: 96px; font-size: var(--font-size-xl); }
+  
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  
+  .avatar-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .avatar-ring {
+    position: relative;
+  }
+  
+  .avatar-ring::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--color-primary);
+    animation: pulse-ring 2s infinite;
+  }
+  
+  @keyframes pulse-ring { 
+    0%, 100% { opacity: 1; } 
+    50% { opacity: 0.5; } 
+  }
+  
+  /* Status indicators */
+  .avatar-status {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--color-surface);
+    flex-shrink: 0;
+  }
+  
+  .avatar-sm .avatar-status { width: 8px; height: 8px; }
+  .avatar-xs .avatar-status { width: 6px; height: 6px; }
+  
+  .status-online { background: var(--color-success); }
+  .status-busy { background: var(--color-danger); }
+  .status-away { background: var(--color-warning); }
+  .status-offline { background: var(--color-text-muted); }
+  
+  .avatar-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  
+  /* Avatar stack */
+  .avatar-stack {
+    display: flex;
+  }
+  
+  .avatar-stack .avatar {
+    border: 2px solid var(--color-surface);
+    margin-left: -8px;
+    box-shadow: var(--shadow-sm);
+  }
+  
+  .avatar-stack .avatar:first-child { margin-left: 0; }
+  
+  .avatar-stack .avatar:hover { 
+    z-index: 10; 
+    transform: scale(1.1); 
+  }
+</style>

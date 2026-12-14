@@ -1,0 +1,38 @@
+{% extends 'emails/base_email.html' %}
+{% block content %}
+<h2>Welcome to SkillSwap, {{ user.full_name }}! 🎉</h2>
+
+<p>Thank you for joining SkillSwap — the student skill-exchange platform where you teach what you know and learn what you want, without spending money.</p>
+
+<p>Your account has been created successfully. To get started, please verify your email address using the OTP code below:</p>
+
+<div class="otp-box">
+    <div class="label">Verification Code</div>
+    <div class="code">{{ otp.code }}</div>
+</div>
+
+<p>This code expires in <strong>10 minutes</strong>. Enter it on the verification page to activate your account.</p>
+
+<div class="info-box">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+    <strong>Didn't create this account?</strong> You can safely ignore this email.
+</div>
+
+<p style="text-align: center; margin-top: 32px;">
+    <a href="{{ verify_url }}" class="btn btn-primary">Verify My Account</a>
+</p>
+
+<p style="font-size: 14px; color: #6b7280;">If the button doesn't work, copy this link: <br><a href="{{ verify_url }}">{{ verify_url }}</a></p>
+
+<p>Once verified, you can:</p>
+<ul style="color: #4b5563; line-height: 1.8;">
+    <li>Create skill listings to teach what you know</li>
+    <li>Browse and request skills you want to learn</li>
+    <li>Earn credits by teaching, spend them to learn</li>
+    <li>Connect with students from 150+ colleges</li>
+</ul>
+
+<p>Welcome to the community!</p>
+
+<p>— The SkillSwap Team</p>
+{% endblock %}

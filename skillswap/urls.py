@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from skillswap.health import health_check, health_check_detailed
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -37,6 +38,9 @@ urlpatterns = [
     path('gamification/', include('gamification.urls')),
     path('calendar/', include('calendar_app.urls')),
     path('core-improvements/', include('core_improvements.urls')),
+    # Health check endpoints
+    path('health/', health_check, name='health_check'),
+    path('health/detailed/', health_check_detailed, name='health_check_detailed'),
 ]
 
 if settings.DEBUG:

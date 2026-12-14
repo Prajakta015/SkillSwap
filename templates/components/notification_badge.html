@@ -1,0 +1,54 @@
+{% comment %}
+Notification Badge Component
+Usage:
+  {% include 'components/notification_badge.html' with count=unread_count %}
+  {% include 'components/notification_badge.html' with count=5 max=99 %}
+  {% include 'components/notification_badge.html' with count=notifications|length show_zero=False %}
+{% endcomment %}
+
+{% if count and count > 0 or show_zero %}
+  <span class="notification-badge badge bg-danger rounded-pill{% if count > max|default:99 %} badge-pulse{% endif %}"
+        {% if tooltip %}title="{{ tooltip }}"{% endif %}>
+    {% if count > max|default:99 %}
+      {{ max|default:99 }}+
+    {% else %}
+      {{ count }}
+    {% endif %}
+  </span>
+{% endif %}
+
+<style>
+  .notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(50%, -50%);
+  }
+  
+  .badge-pulse {
+    animation: badge-pulse 2s infinite;
+  }
+  
+  @keyframes badge-pulse {
+    0%, 100% { transform: translate(50%, -50%) scale(1); }
+    50% { transform: translate(50%, -50%) scale(1.1); }
+  }
+  
+  /* Inline badge variant */
+  .notification-badge-inline {
+    display: inline-flex;
+    transform: none;
+    margin-left: var(--space-1);
+    vertical-align: middle;
+  }
+</style>

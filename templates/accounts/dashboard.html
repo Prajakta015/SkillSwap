@@ -4,160 +4,247 @@
 
 {% block content %}
 <div id="main-content">
-    <!-- Page Header -->
-    <div class="row mb-5">
-        <div class="col-12">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <h2 class="fw-bold">Dashboard</h2>
-                    <p class="text-muted">Welcome back, {{ user.full_name }}!</p>
-                </div>
-                {% if user.is_authenticated and user.role == 'student' %}
-                    <a href="{% url 'skills:create_listing' %}" class="btn btn-primary">
-                        <i class="fas fa-plus me-2"></i>Create Listing
-                    </a>
-                {% endif %}
-            </div>
+  <!-- Page Header -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+          <h2 class="fw-bold">Dashboard</h2>
+          <p class="text-muted">Welcome back, {{ user.full_name }}! Ready to teach and learn?</p>
         </div>
+        {% if user.is_authenticated and user.role == 'student' %}
+          <a href="{% url 'skills:create_listing' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Create Listing
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Steps (Profile Completion) -->
+  {% if user.role == 'student' %}
+  <div class="row mb-5">
+    <div class="col-12">
+      {% include 'components/progress_steps.html' with 
+           steps=user.profile_steps 
+           current_step=user.profile_completion_step 
+           progress_percent=user.profile_completion_percent %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stats Cards -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon primary">
+          <i class="fas fa-coins"></i>
+        </div>
+        <div class="stat-value">{{ credits_balance }}</div>
+        <div class="stat-label">Credits Balance</div>
+        <div class="stat-trend up">
+          <i class="fas fa-arrow-up"></i>
+          <span>{{ credits_earned_this_month|default:0 }} this month</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon success">
+          <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div class="stat-value">{{ listings_count }}</div>
+        <div class="stat-label">Active Listings</div>
+        <div class="stat-trend">
+          <a href="{% url 'skills:create_listing' %}" class="text-muted small">Create new</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon warning">
+          <i class="fas fa-exchange-alt"></i>
+        </div>
+        <div class="stat-value">{{ pending_requests }}</div>
+        <div class="stat-label">Pending Requests</div>
+        <div class="stat-trend up">
+          <a href="{% url 'exchanges:my_requests' %}" class="text-muted small">View all</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon success">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-value">{{ completed_sessions }}</div>
+        <div class="stat-label">Completed Sessions</div>
+        <div class="stat-trend">
+          <a href="{% url 'exchanges:my_sessions' %}" class="text-muted small">View history</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Recent Notifications -->
+    <div class="col-lg-4">
+      <div class="card card-modern h-100">
+        <div class="card-header">
+          <h5 class="fw-bold mb-0">Recent Notifications</h5>
+          <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+        </div>
+        <div class="card-body p-0">
+          {% if recent_notifications %}
+            <div class="list-group list-group-flush">
+              {% for n in recent_notifications %}
+                <div class="list-group-item list-group-item-action border-0 d-flex align-items-center p-3 {% if not n.is_read %}bg-light{% endif %}" 
+                     href="{{ n.link|default:'#' }}">
+                  <div class="flex-shrink-0 me-3">
+                    <div class="toast-icon text-{{ n.type|default:'info' }} mt-1">
+                      {% if n.type == 'success' %}<i class="fas fa-check-circle"></i>
+                      {% elif n.type == 'error' %}<i class="fas fa-times-circle"></i>
+                      {% elif n.type == 'warning' %}<i class="fas fa-exclamation-triangle"></i>
+                      {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                    </div>
+                  </div>
+                  <div class="flex-grow-1 min-width-0">
+                    <div class="fw-medium small">{{ n.title }}</div>
+                    <div class="text-muted small text-truncate">{{ n.message|truncatewords:8 }}</div>
+                    <div class="text-muted tiny">{{ n.created_at|timesince }} ago</div>
+                  </div>
+                  {% if not n.is_read %}
+                    <span class="badge bg-primary rounded-pill">New</span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state py-4">
+              <i class="fas fa-bell text-muted"></i>
+              <h6 class="fw-medium mb-1">No Notifications</h6>
+              <p class="text-muted small">You're all caught up!</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="row g-4 mb-5">
-        <div class="col-md-6 col-lg-3">
-            <div class="card p-4 text-center shadow-sm border-0 bg-white">
-                <div class="text-muted small fw-medium">Credits Balance</div>
-                <div class="fw-bold fs-4 mt-2 text-primary">{{ credits_balance }}</div>
-                <div class="text-muted small mt-2">Platform credits</div>
-            </div>
+    <!-- Recent Transactions -->
+    <div class="col-lg-4">
+      <div class="card card-modern h-100">
+        <div class="card-header">
+          <h5 class="fw-bold mb-0">Recent Credit Activity</h5>
+          <a href="{% url 'exchanges:credit_history' %}" class="btn btn-outline-primary btn-sm">View All</a>
         </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="card p-4 text-center shadow-sm border-0 bg-white">
-                <div class="text-muted small fw-medium">Active Listings</div>
-                <div class="fw-bold fs-4 mt-2">{{ listings_count }}</div>
-                <div class="text-muted small mt-2">Teach & Learn</div>
+        <div class="card-body p-0">
+          {% if recent_transactions %}
+            <div class="list-group list-group-flush">
+              {% for txn in recent_transactions %}
+                <div class="list-group-item list-group-item-action border-0 d-flex justify-content-between align-items-center p-3">
+                  <div>
+                    <div class="fw-medium small">{{ txn.reference }}</div>
+                    <div class="text-muted smaller">{{ txn.description|default:"—"|truncatewords:6 }}</div>
+                  </div>
+                  <div class="text-end">
+                    <span class="fw-medium {% if txn.type == 'earned' %}text-success{% else %}text-danger{% endif %}">
+                      {% if txn.type == 'earned' %}+{% else %}-{% endif %}{{ txn.amount }}
+                    </span>
+                    <div class="text-muted tiny">{{ txn.created_at|date:"M d, h:i A" }}</div>
+                  </div>
+                </div>
+              {% endfor %}
             </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="card p-4 text-center shadow-sm border-0 bg-white">
-                <div class="text-muted small fw-medium">Pending Requests</div>
-                <div class="fw-bold fs-4 mt-2 text-warning">{{ pending_requests }}</div>
-                <div class="text-muted small mt-2">Sent & Received</div>
+          {% else %}
+            <div class="empty-state py-4">
+              <i class="fas fa-coins text-muted"></i>
+              <h6 class="fw-medium mb-1">No Transactions</h6>
+              <p class="text-muted small">Start teaching or learning to earn credits!</p>
             </div>
+          {% endif %}
         </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="card p-4 text-center shadow-sm border-0 bg-white">
-                <div class="text-muted small fw-medium">Completed Sessions</div>
-                <div class="fw-bold fs-4 mt-2 text-success">{{ completed_sessions }}</div>
-                <div class="text-muted small mt-2">Finished exchanges</div>
-            </div>
-        </div>
+      </div>
     </div>
 
-    <div class="row g-4">
-        <!-- Recent Notifications -->
-        <div class="col-lg-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="fw-bold mb-0">Recent Notifications</h5>
-                    <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline-primary btn-sm">View All</a>
-                </div>
-                <div class="list-group list-group-flush mb-0">
-                    {% if recent_notifications %}
-                        {% for n in recent_notifications %}
-                        <div class="list-group-item border-0 d-flex align-items-center p-3 {% if not n.is_read %}bg-light{% endif %}">
-                            <div class="flex-shrink-0 me-3">
-                                <i class="{{ n.icon }} fa-lg text-{% if n.type == 'success' %}success{% elif n.type == 'warning' %}warning text-dark{% elif n.type == 'error' %}danger{% else %}info{% endif %}"></i>
-                            </div>
-                            <div class="flex-grow-1">
-                                <div class="fw-medium small">{{ n.title }}</div>
-                                <div class="text-muted smaller">{{ n.message|truncatewords:8 }}</div>
-                                <div class="text-muted tiny">{{ n.created_at|date:"M d, h:i A" }}</div>
-                            </div>
-                            {% if not n.is_read %}
-                                <span class="badge bg-primary rounded-pill">New</span>
-                            {% endif %}
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                    <div class="list-group-item border-0 text-center text-muted py-3">
-                        No new notifications.
-                    </div>
-                    {% endif %}
-                </div>
+    <!-- Profile & Quick Actions -->
+    <div class="col-lg-4">
+      <div class="card card-modern h-100">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-4">Your Profile</h5>
+          <div class="d-flex align-items-center mb-3">
+            {% if user.avatar %}
+              <img src="{{ user.avatar.url }}" alt="Profile" class="avatar avatar-md me-3">
+            {% else %}
+              <div class="avatar avatar-md" style="background: var(--color-primary-light); color: var(--color-primary);">
+                <span class="avatar-initials">{{ user.full_name|first|upper }}</span>
+              </div>
+            {% endif %}
+            <div>
+              <div class="fw-bold">{{ user.full_name|default:user.email }}</div>
+              <div class="text-muted small">{{ user.college }} • {{ user.course }}</div>
             </div>
-        </div>
-
-        <!-- Recent Transactions -->
-        <div class="col-lg-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="fw-bold mb-0">Recent Credit Activity</h5>
-                    <a href="{% url 'exchanges:credit_history' %}" class="btn btn-outline-primary btn-sm">View All</a>
-                </div>
-                <div class="list-group list-group-flush mb-0">
-                    {% if recent_transactions %}
-                        {% for txn in recent_transactions %}
-                        <div class="list-group-item border-0 d-flex justify-content-between align-items-center p-3">
-                            <div>
-                                <div class="fw-medium small">{{ txn.reference }}</div>
-                                <div class="text-muted smaller">{{ txn.description|default:"—"|truncatewords:6 }}</div>
-                            </div>
-                            <div class="text-end">
-                                <span class="fw-medium {% if txn.type == 'earned' %}text-success{% else %}text-danger{% endif %}">
-                                    {% if txn.type == 'earned' %}+{% else %}-{% endif %}{{ txn.amount }}
-                                </span>
-                                <div class="text-muted tiny">{{ txn.created_at|date:"M d, h:i A" }}</div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                    <div class="list-group-item border-0 text-center text-muted py-3">
-                        No transactions yet.
-                    </div>
-                    {% endif %}
-                </div>
+          </div>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fas fa-coins text-warning"></i>
+              <span class="fw-bold">{{ user.credits_balance }}</span>
+              <span class="text-muted small">credits</span>
             </div>
+            <span class="badge badge-soft badge-sm">{{ user.get_role_display }}</span>
+          </div>
+          <hr class="my-3">
+          <div class="d-grid gap-2">
+            <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-primary">
+              <i class="fas fa-search me-2"></i>Browse Skills
+            </a>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-primary">
+              <i class="fas fa-user-edit me-2"></i>Edit Profile
+            </a>
+            <a href="{% url 'exchanges:my_sessions' %}" class="btn btn-outline-primary">
+              <i class="fas fa-calendar me-2"></i>My Sessions
+            </a>
+            <a href="{% url 'exchanges:my_requests' %}" class="btn btn-outline-primary">
+              <i class="fas fa-exchange-alt me-2"></i>My Exchanges
+            </a>
+            <a href="{% url 'messaging:conversation_list' %}" class="btn btn-outline-primary">
+              <i class="fas fa-comments me-2"></i>Messages
+            </a>
+            <a href="{% url 'settings_app:settings_index' %}" class="btn btn-outline-secondary">
+              <i class="fas fa-cog me-2"></i>Settings
+            </a>
+          </div>
         </div>
-
-        <!-- Profile & Quick Actions -->
-        <div class="col-lg-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-4">Your Profile</h5>
-                    <div class="d-flex align-items-center mb-3">
-                        {% if user.avatar %}
-                            <img src="{{ user.avatar.url }}" alt="Profile" class="profile-avatar-md me-3">
-                        {% else %}
-                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3 profile-avatar-md">
-                                <i class="fas fa-user text-muted" style="font-size: 2rem;"></i>
-                            </div>
-                        {% endif %}
-                        <div>
-                            <div class="fw-bold">{{ user.full_name or user.email }}</div>
-                            <div class="text-muted small">{{ user.college }} • {{ user.course }}</div>
-                        </div>
-                    </div>
-                    <hr class="my-3">
-                    <div class="d-grid gap-2">
-                        <a href="{% url 'skills:marketplace' %}" class="btn btn-outline-primary btn-lg">
-                            <i class="fas fa-search me-2"></i>Browse Skills
-                        </a>
-                        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-primary btn-lg">
-                            <i class="fas fa-user-edit me-2"></i>Edit Profile
-                        </a>
-                        <a href="{% url 'exchanges:my_sessions' %}" class="btn btn-outline-primary btn-lg">
-                            <i class="fas fa-calendar me-2"></i>My Sessions
-                        </a>
-                        <a href="{% url 'exchanges:my_requests' %}" class="btn btn-outline-primary btn-lg">
-                            <i class="fas fa-exchange-alt me-2"></i>My Exchanges
-                        </a>
-                        <a href="{% url 'messaging:conversation_list' %}" class="btn btn-outline-primary btn-lg">
-                            <i class="fas fa-comments me-2"></i>Messages
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
+  </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Animate stat cards on scroll
+  document.addEventListener('DOMContentLoaded', function() {
+    const statCards = document.querySelectorAll('.stat-card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = 'slideInUp 0.5s ease-out forwards';
+        }
+      });
+    }, { threshold: 0.1 });
+    
+    statCards.forEach(card => observer.observe(card));
+  });
+</script>
+
+<style>
+  @keyframes slideInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .stat-card {
+    opacity: 0;
+  }
+</style>
 {% endblock %}

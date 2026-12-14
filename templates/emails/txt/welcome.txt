@@ -1,0 +1,23 @@
+Welcome to SkillSwap, {{ user.full_name }}!
+
+Thank you for joining SkillSwap — the student skill-exchange platform where you teach what you know and learn what you want, without spending money.
+
+Your account has been created successfully. To get started, please verify your email address using the OTP code below:
+
+VERIFICATION CODE: {{ otp.code }}
+
+This code expires in 10 minutes. Enter it on the verification page to activate your account.
+
+If you didn't create this account, you can safely ignore this email.
+
+Verify your account: {{ verify_url }}
+
+Once verified, you can:
+- Create skill listings to teach what you know
+- Browse and request skills you want to learn
+- Earn credits by teaching, spend them to learn
+- Connect with students from 150+ colleges
+
+Welcome to the community!
+
+— The SkillSwap Team

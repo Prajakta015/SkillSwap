@@ -1,47 +1,122 @@
 {% comment %}
-Skill tag component - Internshala style
+Skill Tag Component - Internshala style
 Usage:
-  {% include 'components/skill_tag.html' with skill='Python' type='teach' %}
-  {% include 'components/skill_tag.html' with skill='React' type='learn' verified=True %}
-  {% include 'components/skill_tag.html' with skill='Django' type='teach' premium=True %}
+  {% include 'components/skill_tag.html' with 
+       name='Python' 
+       type='teach' 
+       verified=True 
+       size='md' 
+       clickable=False 
+       url='/skills/python/' %}
+       
+Types: teach, learn, premium, verified
+Sizes: sm, md, lg
 {% endcomment %}
 
-{% load static %}
-
-{% comment %} Default values {% endcomment %}
-{% with tag_skill=skill|default:'' tag_type=type|default:'teach' tag_verified=verified|default:False tag_premium=premium|default:False tag_size=size|default:'md' tag_removable=removable|default:False tag_on_remove=on_remove|default:'' %}
-
-  {% comment %} Size classes {% endcomment %}
-  {% if tag_size == 'sm' %}{% set padding = '0.15rem 0.5rem'; font_size = '10px'; %}
-  {% elif tag_size == 'lg' %}{% set padding = '0.4rem 0.85rem'; font_size = '0.8rem'; %}
-  {% else %}{% set padding = '0.25rem 0.75rem'; font_size = 'var(--font-size-xs)'; {% endif %}
-
-  {% comment %} Determine classes based on type {% endcomment %}
-  {% if tag_premium %}
-    {% set tag_classes = 'skill-tag skill-tag-premium' %}
-  {% elif tag_verified %}
-    {% set tag_classes = 'skill-tag skill-tag-verified' %}
-  {% elif tag_type == 'teach' %}
-    {% set tag_classes = 'skill-tag skill-tag-teach' %}
-  {% else %}
-    {% set tag_classes = 'skill-tag skill-tag-learn' %}
+<span class="skill-tag skill-tag-{{ type|default:'teach' }} skill-tag-{{ size|default:'md' }} {% if clickable %}skill-tag-clickable{% endif %} {% if verified %}skill-tag-verified{% endif %}">
+  {% if verified %}
+    <i class="fas fa-check-circle" aria-hidden="true"></i>
   {% endif %}
+  {{ name }}
+  {% if type == 'teach' %}
+    <i class="fas fa-chalkboard-teacher" aria-hidden="true" title="Teaching"></i>
+  {% elif type == 'learn' %}
+    <i class="fas fa-book-open" aria-hidden="true" title="Learning"></i>
+  {% endif %}
+</span>
 
-  <span class="{{ tag_classes }}" style="padding: {{ padding }}; font-size: {{ font_size }};">
-    {% if tag_type == 'teach' %}
-      <i class="fas fa-chalkboard-teacher"></i>
-    {% else %}
-      <i class="fas fa-book-open"></i>
-    {% endif %}
-    {{ tag_skill }}
-    {% if tag_verified %}
-      <i class="fas fa-check-circle" style="font-size: 0.7em;"></i>
-    {% endif %}
-    {% if tag_premium %}
-      <i class="fas fa-crown" style="font-size: 0.7em;"></i>
-    {% endif %}
-    {% if tag_removable %}
-      <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 10px; padding: 0;" onclick="{{ tag_on_remove }}" aria-label="Remove {{ tag_skill }}"></button>
-    {% endif %}
-  </span>
-{% endwith %}
+{% if clickable and url %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const tags = document.querySelectorAll('.skill-tag-clickable');
+    tags.forEach(tag => {
+      tag.style.cursor = 'pointer';
+      tag.addEventListener('click', function(e) {
+        if (!e.target.closest('a')) {
+          const url = this.dataset.url;
+          if (url) window.location.href = url;
+        }
+      });
+    });
+  });
+</script>
+{% endif %}
+
+<style>
+  .skill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    transition: all var(--transition-fast);
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  
+  .skill-tag-sm { padding: 0.15rem 0.5rem; font-size: 10px; }
+  .skill-tag-md { padding: 0.25rem 0.75rem; font-size: var(--font-size-xs); }
+  .skill-tag-lg { padding: 0.35rem 1rem; font-size: var(--font-size-sm); }
+  
+  .skill-tag-teach {
+    background: var(--color-info-light);
+    color: var(--color-info-text);
+    border-color: var(--color-info);
+  }
+  
+  .skill-tag-teach:hover {
+    background: var(--color-info);
+    color: white;
+    border-color: var(--color-info);
+  }
+  
+  .skill-tag-learn {
+    background: var(--color-success-light);
+    color: var(--color-success-text);
+    border-color: var(--color-success);
+  }
+  
+  .skill-tag-learn:hover {
+    background: var(--color-success);
+    color: white;
+    border-color: var(--color-success);
+  }
+  
+  .skill-tag-premium {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: white;
+    border: none;
+  }
+  
+  .skill-tag-premium:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+  
+  .skill-tag-verified {
+    background: var(--color-success-light);
+    color: var(--color-success-text);
+    border-color: var(--color-success);
+  }
+  
+  .skill-tag-verified i {
+    color: var(--color-success);
+  }
+  
+  .skill-tag-clickable {
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+  
+  .skill-tag-clickable:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  .skill-tag i {
+    font-size: 0.7em;
+    opacity: 0.8;
+  }
+</style>

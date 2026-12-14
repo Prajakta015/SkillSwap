@@ -1,0 +1,36 @@
+{% extends 'emails/base_email.html' %}
+{% block content %}
+<h2>Your SkillSwap Verification Code</h2>
+
+<p>Hi {{ user.full_name }},</p>
+
+<p>Here is your one-time verification code:</p>
+
+<div class="otp-box">
+    <div class="label">{{ purpose|title }} Code</div>
+    <div class="code">{{ otp.code }}</div>
+</div>
+
+<p>This code expires in <strong>10 minutes</strong> and can only be used once.</p>
+
+{% if purpose == 'login' %}
+<p>Use this code to verify your identity and log in to your SkillSwap account.</p>
+{% elif purpose == 'password_reset' %}
+<p>Use this code to reset your password on the password reset page.</p>
+{% else %}
+<p>Enter this code on the verification page to complete your {{ purpose }}.</p>
+{% endif %}
+
+<div class="info-box">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+    <strong>Security tip:</strong> Never share this code with anyone. SkillSwap will never ask for your OTP via phone or email.
+</div>
+
+<p style="text-align: center; margin-top: 24px;">
+    <a href="{{ action_url }}" class="btn btn-primary">Continue to SkillSwap</a>
+</p>
+
+<p>If you didn't request this code, please ignore this email or contact support if you have concerns.</p>
+
+<p>— The SkillSwap Team</p>
+{% endblock %}

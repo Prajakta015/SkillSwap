@@ -1,79 +1,183 @@
 {% comment %}
-Listing card component - Internshala/LinkedIn style
+Modern Skill Listing Card - Internshala/LinkedIn style
 Usage:
-  {% include 'components/listing_card.html' with listing=listing show_actions=True %}
+  {% include 'components/listing_card.html' with listing=listing %}
+  
+Context variables expected:
+  - listing: SkillListing object
+  - show_actions: boolean (default True)
+  - compact: boolean (default False)
 {% endcomment %}
 
 {% load static %}
 
-{% comment %} Default values {% endcomment %}
-{% with card_listing=listing|default:None card_show_actions=show_actions|default:True card_show_meta=show_meta|default:True card_size=size|default:'md' %}
-
-{% if card_listing %}
-<article class="card-modern listing-card h-100">
-  <header class="card-header">
-    <div class="d-flex align-items-start gap-3 flex-wrap">
+<div class="card-modern listing-card {% if compact %}listing-card-compact{% endif %}" 
+     data-listing-id="{{ listing.id }}">
+  
+  <div class="card-header">
+    <div class="d-flex justify-content-between align-items-flex-start gap-3 flex-wrap">
       <div>
-        <span class="badge badge-soft-{% if card_listing.type == 'teach' %}primary{% else %}info{% endif %}">
-          {{ card_listing.get_type_display }}
-        </span>
-        {% if card_listing.is_teaching %}
-          <span class="badge badge-soft-success">{{ card_listing.credits_per_hour }} credits/hr</span>
-        {% endif %}
+        <h6 class="fw-bold mb-1 text-truncate" style="max-width: 280px;">{{ listing.title }}</h6>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="skill-tag skill-tag-{{ listing.type }} skill-tag-sm">
+            {% if listing.type == 'teach' %}
+              <i class="fas fa-chalkboard-teacher"></i>
+              Teach
+            {% else %}
+              <i class="fas fa-book-open"></i>
+              Learn
+            {% endif %}
+          </span>
+          {% if listing.skill.category %}
+            <span class="badge badge-soft badge-sm">{{ listing.skill.category }}</span>
+          {% endif %}
+          {% if listing.is_featured %}
+            <span class="badge badge-warning badge-sm"><i class="fas fa-star me-1"></i>Featured</span>
+          {% endif %}
+        </div>
       </div>
-      <div class="ms-auto">
-        {% if card_listing.is_featured %}
-        <span class="badge badge-warning"><i class="fas fa-star me-1"></i>Featured</span>
-        {% endif %}
-      </div>
-    </div>
-  </header>
-
-  <div class="card-body d-flex flex-column">
-    <h5 class="fw-bold mb-2">{{ card_listing.title }}</h5>
-
-    <div class="d-flex align-items-center gap-2 mb-3">
-      <span class="badge badge-soft-primary">{{ card_listing.skill.name }}</span>
-      <span class="badge badge-soft-secondary">{{ card_listing.get_experience_level_display }}</span>
-    </div>
-
-    <p class="text-muted small flex-grow-1 mb-3">{{ card_listing.description|truncatewords:25 }}</p>
-
-    {% if card_show_meta %}
-    <div class="meta-row">
-      <span><i class="fas fa-user"></i> {{ card_listing.student.full_name|default:card_listing.student.email }}</span>
-      <span><i class="fas fa-university"></i> {{ card_listing.student.college }}</span>
-    </div>
-    {% endif %}
-
-    {% if card_listing.skills_list %}
-    <div class="skill-tags mt-3">
-      {% for tech in card_listing.skills_list|slice:":4" %}
-        <span class="skill-tag skill-tag-{% if card_listing.type == 'teach' %}teach{% else %}learn{% endif %}">{{ tech }}</span>
-      {% endfor %}
-      {% if card_listing.skills_list|length > 4 %}
-        <span class="skill-tag skill-tag-learn">+{{ card_listing.skills_list|length|add:"-4" }} more</span>
+      
+      {% if show_actions %}
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary p-2" data-bs-toggle="dropdown" aria-label="More options">
+            <i class="fas fa-ellipsis-h"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-modern dropdown-menu-end">
+            <li><h6 class="dropdown-header-modern">Actions</h6></li>
+            <li>
+              <a class="dropdown-item dropdown-item-modern" href="{% url 'skills:listing_detail' listing.id %}">
+                <i class="fas fa-eye"></i><span>View Details</span>
+              </a>
+            </li>
+            {% if request.user == listing.student %}
+              <li>
+                <a class="dropdown-item dropdown-item-modern" href="{% url 'skills:edit_listing' listing.id %}">
+                  <i class="fas fa-edit"></i><span>Edit Listing</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item dropdown-item-modern danger" href="{% url 'skills:delete_listing' listing.id %}">
+                  <i class="fas fa-trash"></i><span>Delete</span>
+                </a>
+              </li>
+            {% else %}
+              <li>
+                <a class="dropdown-item dropdown-item-modern" href="{% url 'exchanges:request_exchange' listing.id %}">
+                  <i class="fas fa-exchange-alt"></i><span>Request Exchange</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item dropdown-item-modern" href="{% url 'accounts:student_profile' listing.student.id %}">
+                  <i class="fas fa-user"></i><span>View Profile</span>
+                </a>
+              </li>
+              <li><hr class="dropdown-divider-modern"></li>
+              <li>
+                <a class="dropdown-item dropdown-item-modern danger" href="{% url 'complaints:submit_complaint' %}?listing={{ listing.id }}">
+                  <i class="fas fa-flag"></i><span>Report</span>
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
       {% endif %}
     </div>
-    {% endif %}
+  
+  <div class="card-body">
+    <p class="text-muted small mb-3 line-clamp-2">{{ listing.description }}</p>
+    
+    <div class="meta-row mb-3">
+      <span class="d-flex align-items-center gap-1">
+        <i class="fas fa-signal text-muted"></i>
+        <span class="text-muted">{{ listing.get_experience_level_display }}</span>
+      </span>
+      {% if listing.type == 'teach' %}
+        <span class="d-flex align-items-center gap-1 text-success fw-medium">
+          <i class="fas fa-coins"></i>
+          <span>{{ listing.credits_per_hour }} credits/hr</span>
+        </span>
+      {% else %}
+        <span class="d-flex align-items-center gap-1 text-info fw-medium">
+          <i class="fas fa-coins"></i>
+          <span>{{ listing.credits_per_hour }} credits/hr</span>
+        </span>
+      {% endif %}
+    </div>
+    
+    <div class="skill-tags mb-3">
+      {% if listing.skill %}
+        <span class="skill-tag skill-tag-verified skill-tag-sm">
+          <i class="fas fa-check-circle"></i>
+          {{ listing.skill.name }}
+        </span>
+      {% endif %}
+      {% if listing.experience_level == 'beginner' %}
+        <span class="badge badge-soft badge-sm">Beginner Friendly</span>
+      {% elif listing.experience_level == 'advanced' %}
+        <span class="badge badge-soft-warning badge-sm">Advanced</span>
+      {% endif %}
+    </div>
+    
+    <div class="d-flex align-items-center gap-3 mt-auto pt-3 border-top">
+      <div class="avatar avatar-sm" style="background: var(--color-primary-light); color: var(--color-primary);">
+        {% if listing.student.avatar %}
+          <img src="{{ listing.student.avatar.url }}" alt="{{ listing.student.full_name }}" loading="lazy">
+        {% else %}
+          <span class="avatar-initials">{{ listing.student.full_name|first|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="flex-grow-1 min-width-0">
+        <div class="fw-medium small text-truncate">{{ listing.student.full_name|default:listing.student.email }}</div>
+        <div class="text-muted smaller">{{ listing.student.college }} • {{ listing.student.course }}</div>
+      </div>
+      <div class="text-muted small fw-medium">
+        <i class="fas fa-coins me-1"></i>{{ listing.student.credits_balance }}
+      </div>
+    </div>
   </div>
+  
+  <div class="card-footer">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge badge-soft badge-sm">
+          <i class="fas fa-eye me-1"></i>{{ listing.view_count|default:0 }}
+        </span>
+        <span class="badge badge-soft badge-sm">
+          <i class="fas fa-heart me-1"></i>{{ listing.save_count|default:0 }}
+        </span>
+      </div>
+      
+      {% if request.user.is_authenticated and request.user != listing.student %}
+        <form method="post" action="{% url 'skills:toggle_save_listing' listing.id %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-secondary p-2" aria-label="{% if listing.is_saved_by_user %}Unsave{% else %}Save{% endif %} listing">
+            <i class="fas {% if listing.is_saved_by_user %}fa-bookmark{% else %}fa-bookmark{% endif %}"></i>
+          </button>
+        </form>
+      {% endif %}
+      
+      {% if request.user == listing.student %}
+        <a href="{% url 'skills:listing_detail' listing.id %}" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-eye me-1"></i>View
+        </a>
+      {% elif request.user.is_authenticated %}
+        <a href="{% url 'exchanges:request_exchange' listing.id %}" class="btn btn-sm btn-primary">
+          <i class="fas fa-exchange-alt me-1"></i>Request
+        </a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}?next={% url 'skills:listing_detail' listing.id %}" class="btn btn-sm btn-primary">
+          <i class="fas fa-sign-in-alt me-1"></i>Login to Request
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
 
-  {% if card_show_actions %}
-  <footer class="card-footer d-flex justify-content-between align-items-center gap-2 flex-wrap">
-    <a href="{{ card_listing.get_absolute_url }}" class="btn btn-outline-primary btn-sm">
-      <i class="fas fa-eye me-1"></i> View Details
-    </a>
-    {% if user.is_authenticated and user != card_listing.student %}
-    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#requestModal{{ card_listing.id }}">
-      <i class="fas fa-exchange-alt me-1"></i> Request
-    </button>
-    {% elif user == card_listing.student %}
-    <a href="{% url 'skills:edit_listing' card_listing.id %}" class="btn btn-outline-secondary btn-sm">
-      <i class="fas fa-edit me-1"></i> Edit
-    </a>
-    {% endif %}
-  </footer>
-  {% endif %}
-</article>
+{% if compact %}
+<style>
+  .listing-card-compact .card-body { padding: var(--space-3); }
+  .listing-card-compact .card-header { padding: var(--space-3) var(--space-4); }
+  .listing-card-compact .card-footer { padding: var(--space-2) var(--space-4); }
+  .listing-card-compact .meta-row { font-size: var(--font-size-xs); }
+</style>
 {% endif %}
-{% endwith %}

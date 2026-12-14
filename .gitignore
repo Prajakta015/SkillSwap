@@ -66,6 +66,12 @@ coverage.xml
 .dmypy.json
 dmypy.json
 
+# Internal reports and test files (not for public repo)
+SKILLSWAP_*.md
+test_*.py
+error_dump.html
+DEMO_ACCOUNTS.md
+
 # IDE
 .vscode/settings.json
 .idea/

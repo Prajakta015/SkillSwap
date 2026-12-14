@@ -22,12 +22,16 @@ class RegistrationForm(UserCreationForm):
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
-        if User.objects.filter(email=email).exists():
-            raise forms.ValidationError('A user with this email already exists.')
+        if email:
+            # Normalize to lowercase for consistent storage and case-insensitive check
+            email = email.lower().strip()
+            if User.objects.filter(email__iexact=email).exists():
+                raise forms.ValidationError('A user with this email already exists.')
         return email
 
     def save(self, commit=True):
         user = super().save(commit=False)
+        # Email is already normalized to lowercase in clean_email
         user.email = self.cleaned_data['email']
         user.full_name = self.cleaned_data['full_name']
         user.college = self.cleaned_data['college']
@@ -44,6 +48,12 @@ class LoginForm(AuthenticationForm):
     """Email-based login form."""
 
     username = forms.EmailField(label='Email', widget=forms.EmailInput(attrs={'autofocus': True}))
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+        if username:
+            return username.lower().strip()
+        return username
 
 
 class OTPVerifyForm(forms.Form):

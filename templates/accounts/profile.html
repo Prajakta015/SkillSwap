@@ -1,117 +1,476 @@
 {% extends 'accounts/base.html' %}
 
-{% block title %}My Profile{% endblock %}
+{% block title %}{{ user.full_name|default:user.email }}'s Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-header {
+    position: relative;
+    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-info-light) 100%);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: var(--space-8) var(--space-6) var(--space-10);
+    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) 0;
+  }
+  .profile-header .cover-photo { 
+    position: absolute; inset: 0; object-fit: cover; opacity: 0.15; pointer-events: none; 
+  }
+  .profile-header .avatar { 
+    position: relative; top: 50px; margin: 0 auto; z-index: 1; 
+  }
+  .profile-header .profile-actions { 
+    display: flex; justify-content: center; gap: var(--space-3); margin-top: var(--space-4); z-index: 1; position: relative; 
+  }
+  
+  .stat-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    transition: all var(--transition-base);
+  }
+  .stat-card:hover { border-color: var(--color-primary); }
+  .stat-card .stat-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-lg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: var(--font-size-xl);
+  }
+  .stat-card .stat-icon.primary { background: var(--color-primary-light); color: var(--color-primary); }
+  .stat-card .stat-icon.success { background: var(--color-success-light); color: var(--color-success); }
+  .stat-card .stat-icon.warning { background: var(--color-warning-light); color: var(--color-warning); }
+  .stat-card .stat-icon.info { background: var(--color-info-light); color: var(--color-info); }
+  .stat-card .stat-value { font-size: var(--font-size-3xl); font-weight: 700; color: var(--color-text-primary); line-height: 1.2; }
+  .stat-card .stat-label { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-1); }
+  
+  .tab-btn {
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-size-sm); font-weight: 500;
+    color: var(--color-text-secondary);
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    cursor: pointer; transition: all var(--transition-fast);
+    border-radius: var(--radius) var(--radius) 0 0; margin-bottom: -2px;
+  }
+  .tab-btn:hover { color: var(--color-primary); }
+  .tab-btn.active { color: var(--color-primary); border-bottom-color: var(--color-primary); background: var(--color-primary-light); }
+  .tab-btn i { margin-right: var(--space-2); }
+  
+  .rating { display: inline-flex; gap: var(--space-1); }
+  .rating label { cursor: pointer; font-size: var(--font-size-lg); color: var(--color-border); transition: color var(--transition-fast); }
+  .rating label:hover, .rating label:hover ~ label { color: var(--color-warning); }
+  .rating input:checked ~ label { color: var(--color-warning); }
+  .rating-readonly label { cursor: default; }
+  .rating-readonly label.filled { color: var(--color-warning); }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-5">
-                <div class="d-flex align-items-center mb-5">
-                    {% if user.avatar %}
-                        <img src="{{ user.avatar.url }}" alt="Profile" class="profile-avatar-md me-4">
-                    {% else %}
-                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-4 profile-avatar-md">
-                            <i class="fas fa-user text-muted" style="font-size: 2.5rem;"></i>
-                        </div>
-                    {% endif %}
-                    <div>
-                        <h3 class="fw-bold mb-1">{{ user.full_name or user.email }}</h3>
-                        <p class="text-muted mb-0">{{ user.college or 'College not set' }} • {{ user.course or 'Course not set' }}</p>
-                        {% if user.role == 'student' %}
-                            <span class="badge bg-primary mt-2">Student</span>
-                        {% elif user.role == 'company' %}
-                            <span class="badge bg-info text-dark mt-2">Company</span>
-                        {% elif user.is_staff %}
-                            <span class="badge bg-dark mt-2">Admin</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <form method="post" enctype="multipart/form-data" novalidate>
-                    {% csrf_token %}
-
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-medium d-block">Full Name</label>
-                                {{ form.full_name }}
-                                {% if form.full_name.errors %}
-                                    <div class="text-danger small mt-1">{{ form.full_name.errors|striptags }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-medium d-block">Email</label>
-                                <input type="email" class="form-control" value="{{ user.email }}" readonly>
-                                <div class="form-text">Email cannot be changed from this page.</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-medium d-block">College</label>
-                                {{ form.college }}
-                                {% if form.college.errors %}
-                                    <div class="text-danger small mt-1">{{ form.college.errors|striptags }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-medium d-block">Course</label>
-                                {{ form.course }}
-                                {% if form.course.errors %}
-                                    <div class="text-danger small mt-1">{{ form.course.errors|striptags }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-medium d-block">Year</label>
-                                {{ form.year }}
-                                {% if form.year.errors %}
-                                    <div class="text-danger small mt-1">{{ form.year.errors|striptags }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-medium d-block">Phone</label>
-                                {{ form.phone }}
-                                {% if form.phone.errors %}
-                                    <div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="form-group">
-                                <label class="form-label fw-medium d-block">Bio</label>
-                                {{ form.bio }}
-                                {% if form.bio.errors %}
-                                    <div class="text-danger small mt-1">{{ form.bio.errors|striptags }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="form-group">
-                                <label class="form-label fw-medium d-block">Profile Picture</label>
-                                {{ form.avatar }}
-                                {% if form.avatar.errors %}
-                                    <div class="text-danger small mt-1">{{ form.avatar.errors|striptags }}</div>
-                                {% endif %}
-                                <div class="form-text">Upload a profile picture (JPG, PNG, WEBP, max 5 MB).</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-5 d-flex justify-content-between">
-                        <button type="submit" class="btn btn-primary px-5 fw-medium">Save Changes</button>
-                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary px-5 fw-medium">Cancel</a>
-                    </div>
-                </form>
-            </div>
+<div id="main-content">
+  {% if is_own_profile %}
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <h2 class="fw-bold">Your Profile</h2>
+            <p class="text-muted">Manage your profile and settings</p>
+          </div>
+          <a href="{% url 'accounts:profile' %}" class="btn btn-primary">
+            <i class="fas fa-edit me-2"></i>Edit Profile
+          </a>
         </div>
+      </div>
     </div>
-</div>
+  {% else %}
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <h2 class="fw-bold">{{ profile_student.full_name|default:profile_student.email }}</h2>
+            <p class="text-muted">{{ profile_student.college }} • {{ profile_student.course }}</p>
+          </div>
+          <div class="d-flex gap-2">
+            {% if request.user.is_authenticated and request.user != profile_student %}
+              <a href="{% url 'exchanges:request_exchange' %}?student={{ profile_student.id }}" class="btn btn-primary">
+                <i class="fas fa-exchange-alt me-2"></i>Request Exchange
+              </a>
+              <a href="{% url 'messaging:send_connection_request' profile_student.id %}" class="btn btn-outline-primary">
+                <i class="fas fa-user-plus me-2"></i>Connect
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if is_own_profile %}
+    <!-- Progress Steps -->
+    <div class="row mb-5">
+      <div class="col-12">
+        {% include 'components/progress_steps.html' with 
+             steps=user.profile_steps 
+             current_step=user.profile_completion_step 
+             progress_percent=user.profile_completion_percent %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Profile Header -->
+  <div class="profile-header">
+    {% if profile_student.avatar %}
+      <img src="{{ profile_student.avatar.url }}" alt="Cover" class="cover-photo">
+    {% endif %}
+    <div class="avatar avatar-xl">
+      {% if profile_student.avatar %}
+        <img src="{{ profile_student.avatar.url }}" alt="{{ profile_student.full_name }}" loading="lazy">
+      {% else %}
+        <span class="avatar-initials">{{ profile_student.full_name|first|upper }}</span>
+      {% endif %}
+    </div>
+    <h3 class="fw-bold mt-3 text-center">{{ profile_student.full_name|default:profile_student.email }}</div>
+    <p class="text-center text-muted small">{{ profile_student.college }} • {{ profile_student.course }} • {{ profile_student.year }}</p>
+    
+    <div class="profile-actions">
+      {% if is_own_profile %}
+        <a href="{% url 'accounts:profile' %}" class="btn btn-primary">
+          <i class="fas fa-edit me-2"></i>Edit Profile
+        </a>
+        <a href="{% url 'accounts:profile' %}#verifications" class="btn btn-outline-light">
+          <i class="fas fa-badge-check me-2"></i>Verify Skills
+        </a>
+      {% else %}
+        <a href="{% url 'exchanges:request_exchange' %}?student={{ profile_student.id }}" class="btn btn-primary">
+          <i class="fas fa-exchange-alt me-2"></i>Request Exchange
+        </a>
+        <a href="{% url 'messaging:send_connection_request' profile_student.id %}" class="btn btn-outline-light">
+          <i class="fas fa-user-plus me-2"></i>Connect
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="row g-4">
+      <!-- Left Column: Profile Info & Stats -->
+      <div class="col-lg-4">
+        <!-- Profile Info Card -->
+        <div class="card card-modern mb-4">
+          <div class="card-body">
+            <h5 class="fw-bold mb-4">About</h5>
+            <div class="mb-3">
+              <h6 class="fw-medium small text-muted">Bio</h6>
+              <p class="text-muted small mb-0">{{ profile_student.bio|default:"No bio yet. Add one in your profile settings!" }}</p>
+            </div>
+            <hr class="my-3">
+            <div class="mb-3">
+              <h6 class="fw-medium small text-muted">Location</h6>
+              <p class="text-muted small mb-0">
+                <i class="fas fa-map-marker-alt text-muted me-1"></i>
+                {{ profile_student.location|default:"Not specified" }}
+              </p>
+            </div>
+            <hr class="my-3">
+            <div class="mb-3">
+              <h6 class="fw-medium small text-muted">Joined</h6>
+              <p class="text-muted small mb-0">
+                <i class="fas fa-calendar-alt text-muted me-1"></i>
+                {{ profile_student.date_joined|date:"M Y" }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="stat-card text-center">
+              <div class="stat-icon primary mx-auto mb-2">
+                <i class="fas fa-coins"></i>
+              </div>
+              <div class="stat-value">{{ profile_student.credits_balance }}</div>
+              <div class="stat-label">Credits</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card text-center">
+              <div class="stat-icon success mx-auto mb-2">
+                <i class="fas fa-chalkboard-teacher"></i>
+              </div>
+              <div class="stat-value">{{ profile_student.skill_listings.filter(is_active=True).count }}</div>
+              <div class="stat-label">Active Listings</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card text-center">
+              <div class="stat-icon warning mx-auto mb-2">
+                <i class="fas fa-exchange-alt"></i>
+              </div>
+              <div class="stat-value">{{ profile_student.exchange_requests_sent.filter(status='accepted').count|add:profile_student.exchange_requests_received.filter(status='accepted').count }}</div>
+              <div class="stat-label">Active Exchanges</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card text-center">
+              <div class="stat-icon success mx-auto mb-2">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div class="stat-value">{{ profile_student.reviews_received.count }}</div>
+              <div class="stat-label">Reviews</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verification Badges -->
+        <div class="card card-modern">
+          <div class="card-body">
+            <h6 class="fw-bold mb-3">Verified Skills</h6>
+            {% if profile_student.skill_verifications.filter(status='verified').exists %}
+              <div class="d-flex flex-wrap gap-2">
+                {% for verification in profile_student.skill_verifications.filter(status='verified').select_related('skill') %}
+                  <span class="skill-tag skill-tag-verified">
+                    <i class="fas fa-check-circle"></i>
+                    {{ verification.skill.name }}
+                  </span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-muted small text-center py-3">No verified skills yet. <a href="{% url 'skills:verify_skill' %}" class="text-primary">Get verified</a></p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Listings, Reviews, Projects -->
+      <div class="col-lg-8">
+        <!-- Tabs -->
+        <div class="tabs-modern mb-4">
+          <button class="tab-btn active" data-tab="listings">
+            <i class="fas fa-list"></i> Listings ({{ listings_count }})
+          </button>
+          <button class="tab-btn" data-tab="reviews">
+            <i class="fas fa-star"></i> Reviews ({{ reviews_count }})
+          </button>
+          <button class="tab-btn" data-tab="projects">
+            <i class="fas fa-folder-open"></i> Projects ({{ projects_count }})
+          </button>
+          <button class="tab-btn" data-tab="verifications">
+            <i class="fas fa-badge-check"></i> Verifications
+          </button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="tab-panel active" id="listings-panel">
+          {% if listings %}
+            <div class="row g-4">
+              {% for listing in listings %}
+                <div class="col-md-6 col-lg-4">
+                  {% include 'components/listing_card.html' with listing=listing %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state py-6">
+              <div class="empty-icon"><i class="fas fa-list"></i></div>
+              <h4>No Listings Yet</h4>
+              <p class="text-muted">Create your first skill listing to start teaching or learning.</p>
+              <a href="{% url 'skills:create_listing' %}" class="btn btn-primary mt-3">
+                <i class="fas fa-plus me-2"></i> Create Listing
+              </a>
+            {% endif %}
+        </div>
+
+        <div class="tab-panel" id="reviews-panel" style="display: none;">
+          {% if reviews %}
+            <div class="list-group list-group-flush">
+              {% for review in reviews %}
+                <div class="list-group-item border-0 p-3 {% if not review.is_read %}bg-light{% endif %}">
+                  <div class="d-flex align-items-start gap-3">
+                    <div class="flex-shrink-0">
+                      <div class="avatar avatar-sm" style="background: var(--color-primary-light); color: var(--color-primary);">
+                        <span class="avatar-initials">{{ review.reviewer.full_name|first|upper }}</span>
+                      </div>
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                          <div class="fw-medium small">{{ review.reviewer.full_name|default:review.reviewer.email }}</div>
+                          <div class="text-muted small">
+                            <span class="rating-readonly">
+                              {% for i in "12345" %}
+                                <label {% if forloop.counter <= review.rating %}class="filled"{% endif %}><i class="fas fa-star"></i></label>
+                              {% endfor %}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="text-muted tiny">{{ review.created_at|date:"M d, Y" }}</div>
+                      </div>
+                      <div class="text-muted small">{{ review.comment|truncatewords:15 }}</div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state py-6">
+                <div class="empty-icon"><i class="fas fa-star"></i></div>
+                <h4>No Reviews Yet</h4>
+                <p class="text-muted">Complete exchanges to receive reviews from other students.</p>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="tab-panel" id="projects-panel" style="display: none;">
+            {% if projects %}
+              <div class="row g-4">
+                {% for project in projects %}
+                  <div class="col-md-6 col-lg-4">
+                    <div class="card card-modern listing-card h-100">
+                      <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                          <span class="badge badge-soft badge-sm">{{ project.category }}</span>
+                          {% if project.is_featured %}
+                            <span class="badge badge-warning badge-sm"><i class="fas fa-star me-1"></i>Featured</span>
+                          {% endif %}
+                        </div>
+                        <h6 class="fw-bold">{{ project.title }}</h6>
+                        <p class="text-muted small flex-grow-1">{{ project.description|truncatewords:15 }}</p>
+                        <div class="mt-auto pt-3">
+                          <div class="skill-tags">
+                            {% for tech in project.technologies_list|slice:":4" %}
+                              <span class="badge badge-soft badge-sm">{{ tech }}</span>
+                            {% endfor %}
+                          </div>
+                          <a href="{{ project.get_absolute_url }}" class="btn btn-outline-primary btn-w-full mt-3">View Project</a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state py-6">
+                <div class="empty-icon"><i class="fas fa-folder-open"></i></div>
+                <h4>No Projects Yet</h4>
+                <p class="text-muted">Add your projects to showcase your work.</p>
+                <a href="{% url 'portfolios:create_project' %}" class="btn btn-primary mt-3">
+                  <i class="fas fa-plus me-2"></i> Add Project
+                </a>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="tab-panel" id="verifications-panel" style="display: none;">
+            {% if verifications %}
+              <div class="list-group list-group-flush">
+                {% for v in verifications %}
+                  <div class="list-group-item border-0 p-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="skill-tag skill-tag-verified">
+                        <i class="fas fa-check-circle"></i>
+                        {{ v.skill.name }}
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="fw-medium small">{{ v.skill.name }}</div>
+                        <div class="text-muted smaller">{{ v.description|truncatewords:10 }}</div>
+                        <div class="text-muted tiny">Verified {{ v.reviewed_at|date:"M d, Y" }}</div>
+                      </div>
+                      <span class="badge badge-success badge-sm">Verified</span>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state py-6">
+                <div class="empty-icon"><i class="fas fa-badge-check"></i></div>
+                <h4>No Verified Skills</h4>
+                <p class="text-muted">Submit evidence to get your skills verified.</p>
+                <a href="{% url 'skills:verify_skill' %}" class="btn btn-primary mt-3">
+                  <i class="fas fa-plus me-2"></i> Submit Verification
+                </a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Tab switching
+  document.addEventListener('DOMContentLoaded', function() {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const tab = this.dataset.tab;
+        
+        tabBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        tabPanels.forEach(panel => {
+          panel.style.display = panel.id === tab + '-panel' ? 'block' : 'none';
+        });
+      });
+    });
+    
+    // Animate stat cards on scroll
+    const statCards = document.querySelectorAll('.stat-card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = 'slideInUp 0.5s ease-out forwards';
+        }
+      });
+    }, { threshold: 0.1 });
+    
+    statCards.forEach(card => observer.observe(card));
+  });
+</script>
+
+<style>
+  @keyframes slideInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .stat-card {
+    opacity: 0;
+  }
+  
+  .tab-btn {
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-size-sm); font-weight: 500;
+    color: var(--color-text-secondary);
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    cursor: pointer; transition: all var(--transition-fast);
+    border-radius: var(--radius) var(--radius) 0 0; margin-bottom: -2px;
+  }
+  .tab-btn:hover { color: var(--color-primary); }
+  .tab-btn.active { color: var(--color-primary); border-bottom-color: var(--color-primary); background: var(--color-primary-light); }
+  .tab-btn i { margin-right: var(--space-2); }
+  
+  .tab-panel { animation: fadeIn 0.3s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  
+  .stat-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    transition: all var(--transition-base);
+  }
+  .stat-card:hover { border-color: var(--color-primary); }
+  .stat-card .stat-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-lg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: var(--font-size-xl);
+    margin: 0 auto var(--space-2);
+  }
+  .stat-card .stat-icon.primary { background: var(--color-primary-light); color: var(--color-primary); }
+  .stat-card .stat-icon.success { background: var(--color-success-light); color: var(--color-success); }
+  .stat-card .stat-icon.warning { background: var(--color-warning-light); color: var(--color-warning); }
+  .stat-card .stat-icon.info { background: var(--color-info-light); color: var(--color-info); }
+  .stat-card .stat-value { font-size: var(--font-size-3xl); font-weight: 700; color: var(--color-text-primary); line-height: 1.2; }
+  .stat-card .stat-label { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-1); }
+</style>
 {% endblock %}

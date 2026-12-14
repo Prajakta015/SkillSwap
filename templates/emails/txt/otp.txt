@@ -1,0 +1,25 @@
+Your SkillSwap Verification Code
+
+Hi {{ user.full_name }},
+
+Here is your one-time verification code for {{ purpose }}:
+
+CODE: {{ otp.code }}
+
+This code expires in 10 minutes and can only be used once.
+
+{% if purpose == 'login' %}
+Use this code to verify your identity and log in to your SkillSwap account.
+{% elif purpose == 'password_reset' %}
+Use this code to reset your password on the password reset page.
+{% else %}
+Enter this code on the verification page to complete your {{ purpose }}.
+{% endif %}
+
+SECURITY TIP: Never share this code with anyone. SkillSwap will never ask for your OTP via phone or email.
+
+Continue to SkillSwap: {{ action_url }}
+
+If you didn't request this code, please ignore this email or contact support if you have concerns.
+
+— The SkillSwap Team

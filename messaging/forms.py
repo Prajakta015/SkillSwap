@@ -17,13 +17,14 @@ class ConnectionRequestForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         # Exclude self and already-connected students
         from django.contrib.auth import get_user_model
+        from django.db.models import Q
         User = get_user_model()
-        connected_ids = Connection.objects.filter(
+        connected_ids = list(Connection.objects.filter(
             from_student=self.from_student
-        ).values_list('to_student_id', flat=True)
-        connected_ids |= Connection.objects.filter(
+        ).values_list('to_student_id', flat=True))
+        connected_ids.extend(list(Connection.objects.filter(
             to_student=self.from_student
-        ).values_list('from_student_id', flat=True)
+        ).values_list('from_student_id', flat=True)))
         self.fields['to_student'].queryset = User.objects.filter(
             role='student'
         ).exclude(id=self.from_student.id).exclude(id__in=connected_ids)

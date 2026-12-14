@@ -9,6 +9,7 @@ services:
       python manage.py collectstatic --noinput
       python manage.py migrate --noinput
     startCommand: gunicorn skillswap.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120
+    healthCheckPath: /health/
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.0
@@ -32,7 +33,7 @@ services:
         value: "True"
       - key: CSRF_COOKIE_SECURE
         value: "True"
-      # Database will be auto-linked via database section below
+      # Database URL will be provided via Supabase PostgreSQL (DATABASE_URL env var)
       # S3 credentials (set after Supabase setup)
       # - key: AWS_S3_BUCKET_NAME
       #   sync: false
@@ -42,9 +43,3 @@ services:
       #   sync: false
       # - key: AWS_SECRET_ACCESS_KEY
       #   sync: false
-
-databases:
-  - name: skillswap-db
-    plan: free
-    region: oregon
-    ipAllowList: []

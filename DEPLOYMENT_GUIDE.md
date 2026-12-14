@@ -1,6 +1,6 @@
 # SkillSwap Deployment Guide
 
-This guide covers deploying SkillSwap to production using **Render** (web service + PostgreSQL) and **Supabase** (S3-compatible storage).
+This guide covers deploying SkillSwap to production using **Render** (web service) and **Supabase** (PostgreSQL database + S3-compatible storage).
 
 ---
 
@@ -13,19 +13,25 @@ This guide covers deploying SkillSwap to production using **Render** (web servic
 
 ---
 
-## Phase 1: Supabase Setup (Database + Storage)
+## Phase 1: Supabase Setup (PostgreSQL Database + S3 Storage)
 
 ### 1. Create Supabase Project
 1. Go to [supabase.com](https://supabase.com) and create a new project
 2. Choose a region close to your users (e.g., `us-east-1` for US East)
 3. Save the **Database Password** - you'll need it for `DATABASE_URL`
-5. Note the **Project URL** and **API Keys** (Settings → API)
+4. Note the **Project URL** and **API Keys** (Settings → API)
+5. **Enable PostgreSQL** - Supabase provides a managed PostgreSQL database automatically
 
-### 2. Create Storage Bucket for Media Files
+### 2. Get PostgreSQL Connection String
+1. Go to **Settings → Database** in Supabase dashboard
+2. Copy the **Connection String** (URI format) - this will be your `DATABASE_URL`
+3. Format: `postgresql://postgres:[password]@db.[project-ref].supabase.co:5432/postgres?sslmode=require`
+
+### 3. Create Storage Bucket for Media Files
 1. Go to **Storage** in Supabase dashboard
 2. Create a new bucket named `skillswap-media`
 3. **Set bucket to Private** (critical for evidence files)
-6. **Configure RLS Policies** (Storage → Policies):
+4. **Configure RLS Policies** (Storage → Policies):
    ```sql
    -- Allow users to upload to their own folder
    CREATE POLICY "Users can upload own files" ON storage.objects
@@ -40,11 +46,11 @@ This guide covers deploying SkillSwap to production using **Render** (web servic
    FOR DELETE USING (auth.uid()::text = (storage.foldername(name))[1]);
    ```
 
-### 3. Get S3 Credentials
+### 4. Get S3 Credentials
 1. Go to **Settings → API** in Supabase
 2. Scroll to **S3 Access Keys**
 3. Generate new access key
-3. Save: **Access Key ID**, **Secret Access Key**, **Region** (e.g., `us-east-1`)
+4. Save: **Access Key ID**, **Secret Access Key**, **Region** (e.g., `us-east-1`)
 
 ---
 
@@ -61,14 +67,7 @@ This guide covers deploying SkillSwap to production using **Render** (web servic
    - **Start Command**: `gunicorn skillswap.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120`
    - **Plan**: Free (or Starter for production)
 
-### 2. Create PostgreSQL Database
-1. In Render dashboard, click **New +** → **PostgreSQL**
-4. Name: `skillswap-db`
-5. Plan: Free (or Starter)
-6. Region: Same as web service (e.g., Oregon)
-7. **Copy the Internal Database URL** - this will be your `DATABASE_URL`
-
-### 3. Configure Environment Variables
+### 2. Configure Environment Variables
 In the Web Service settings, add these environment variables:
 
 | Key | Value | Notes |
@@ -76,26 +75,24 @@ In the Web Service settings, add these environment variables:
 | `SECRET_KEY` | (auto-generated) | Click "Generate" in Render |
 | `DEBUG` | `False` | |
 | `ALLOWED_HOSTS` | `your-app.onrender.com,yourdomain.com` | Your Render URL + custom domain |
-| `DATABASE_URL` | (auto-linked from PostgreSQL) | Render auto-links |
-| `SECRET_KEY` | (auto-generated) | Click "Generate" |
-| `DEBUG` | `False` | |
-| `ALLOWED_HOSTS` | `skillswap.onrender.com,yourdomain.com` | |
+| `DATABASE_URL` | (from Supabase) | PostgreSQL connection string from Supabase |
 | `SECURE_SSL_REDIRECT` | `True` | |
 | `SESSION_COOKIE_SECURE` | `True` | |
 | `CSRF_COOKIE_SECURE` | `True` | |
 | `CSRF_TRUSTED_ORIGINS` | `https://your-app.onrender.com,https://yourdomain.com` | |
-| `SECURE_SSL_REDIRECT` | `True` | |
-| `SESSION_COOKIE_SECURE` | `True` | |
-| `CSRF_COOKIE_SECURE` | `True` | |
 | `AWS_S3_BUCKET_NAME` | `skillswap-media` | From Supabase |
 | `AWS_S3_REGION_NAME` | `us-east-1` | Or your Supabase region |
 | `AWS_ACCESS_KEY_ID` | (from Supabase) | S3 Access Key ID |
 | `AWS_SECRET_ACCESS_KEY` | (from Supabase) | S3 Secret Access Key |
 | `AWS_S3_CUSTOM_DOMAIN` | `your-bucket.s3.region.amazonaws.com` | Optional |
 
-### 4. Link Database
-1. In Web Service settings, scroll to **Linked Databases**
-2. Add `skillswap-db` - Render will auto-set `DATABASE_URL`
+### 3. Deploy
+1. Render will auto-detect the `render.yaml` and deploy
+2. Watch build logs for:
+   - `pip install -r requirements.txt` ✓
+   - `python manage.py collectstatic --noinput` ✓
+   - `python manage.py migrate --noinput` ✓
+   - `gunicorn skillswap.wsgi:application` ✓
 
 ---
 
@@ -131,10 +128,10 @@ git push -u origin main
 
 ## Local Development vs Production
 
-| Setting | Local (SQLite) | Production (Render) |
+| Setting | Local (SQLite) | Production (Render + Supabase) |
 |---------|---------------|---------------------|
 | `DEBUG` | `True` | `False` |
-| `DATABASE_URL` | `sqlite:///db.sqlite3` | `postgresql://...` (Render) |
+| `DATABASE_URL` | `sqlite:///db.sqlite3` | `postgresql://...` (Supabase) |
 | `DEBUG` | `True` | `False` |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | `your-app.onrender.com,yourdomain.com` |
 | `CSRF_TRUSTED_ORIGINS` | Not needed | `https://your-app.onrender.com` |

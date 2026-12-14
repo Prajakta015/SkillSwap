@@ -1,0 +1,26 @@
+{{ subject|default:"Session Update" }}
+
+Hi {{ user.full_name }},
+
+{{ message }}
+
+{% if session %}
+Session Details:
+- Skill: {{ session.exchange.listing.title }}
+- With: {% if user == session.exchange.teacher %}{{ session.exchange.learner.full_name }}{% else %}{{ session.exchange.teacher.full_name }}{% endif %}
+- Date: {{ session.scheduled_at|date:"l, F d, Y" }}
+- Time: {{ session.scheduled_at|date:"g:i A" }}
+- Duration: {{ session.duration_minutes }} minutes
+{% if session.google_meet_link %}
+- Meet Link: {{ session.google_meet_link }}
+{% endif %}
+- Status: {{ session.get_status_display }}
+{% endif %}
+
+{% if action_url %}
+{{ action_text|default:"View Session" }}: {{ action_url }}
+{% endif %}
+
+You can also manage your sessions from your dashboard: {{ dashboard_url }}
+
+— The SkillSwap Team

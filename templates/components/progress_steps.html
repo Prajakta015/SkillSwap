@@ -1,0 +1,146 @@
+{% comment %}
+Progress Stepper Component
+Usage:
+  {% include 'components/progress_steps.html' with 
+       steps=[
+         {'label': 'Create Profile', 'completed': True, 'url': '/profile/'},
+         {'label': 'Add Skills', 'completed': True, 'url': '/skills/create/'},
+         {'label': 'Find Matches', 'completed': False, 'url': '/matching/'},
+         {'label': 'Start Exchange', 'completed': False, 'url': '/exchanges/'}
+       ]
+       current_step=2 %}
+{% endcomment %}
+
+<div class="steps" role="progressbar" aria-valuenow="{{ current_step|default:1 }}" aria-valuemin="1" aria-valuemax="{{ steps|length }}">
+  <div class="steps-progress" style="width: {{ progress_percent|default:0 }}%"></div>
+  
+  {% for step in steps %}
+    <div class="step {% if step.completed %}completed{% elif forloop.counter == current_step|default:1 %}active{% endif %}" 
+         {% if step.url %}data-url="{{ step.url }}"{% endif %}>
+      <div class="step-circle">
+        {% if step.completed %}
+          <i class="fas fa-check"></i>
+        {% elif forloop.counter == current_step|default:1 %}
+          {{ forloop.counter }}
+        {% else %}
+          {{ forloop.counter }}
+        {% endif %}
+      </div>
+      <div class="step-label">{{ step.label }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<style>
+  .steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin-bottom: var(--space-8);
+  }
+  
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--color-border);
+    z-index: 0;
+  }
+  
+  .steps-progress {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    height: 2px;
+    background: var(--color-primary);
+    z-index: 0;
+    transition: width var(--transition-smooth);
+  }
+  
+  .step {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    flex: 1;
+  }
+  
+  .step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-border);
+    border: 3px solid var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-3);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    transition: all var(--transition-base);
+    z-index: 1;
+  }
+  
+  .step.completed .step-circle {
+    background: var(--color-success);
+    color: white;
+    border-color: var(--color-success);
+  }
+  
+  .step.active .step-circle {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px var(--color-primary-light);
+  }
+  
+  .step-label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+  
+  .step.completed .step-label,
+  .step.active .step-label {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+  
+  /* Vertical variant */
+  .steps-vertical {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  
+  .steps-vertical::before {
+    top: 0;
+    bottom: 0;
+    left: 20px;
+    width: 2px;
+    height: auto;
+  }
+  
+  .steps-vertical .step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    text-align: left;
+    flex: none;
+  }
+  
+  .steps-vertical .steps-progress {
+    top: 0;
+    bottom: 0;
+    left: 20px;
+    width: 2px;
+    height: auto;
+  }
+  
+  @media (max-width: 767.98px) {
+    .step-label { font-size: var(--font-size-xs); }
+    .step-circle { width: 32px; height: 32px; font-size: var(--font-size-xs); }
+  }
+</style>
